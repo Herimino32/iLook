@@ -9,8 +9,8 @@
 |---|---|
 | Membre 1 (nom, prénom) | Hasimanjaka|
 | ETU 1 (numéro étudiant du membre 1) | ETU004359 |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) |Herimino32! |
+| Membre 2 (nom, prénom) | Herimino32! |
+| ETU 2 (numéro étudiant du membre 2) | ETU004362 |
 | Contexte choisi (gargote, papeterie, autre) | optique |
 | Nom du projet | iLook |
 | Adresse du dépôt Git |https://github.com/Herimino32/iLook.git |
@@ -63,20 +63,22 @@
 
 - [ ok] FlightPHP installé
 - [ ok] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [ ok ] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [ ok ] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+- le navigateur envoie une requette au serveur(via http) qui la transmit à public/index.html
+- flight compare l'addresse demandé aux routes declaré,if found :fonction executed else 404
+- la fonction ensuite produit la reponse(html,...) puis Flith::start() l'envoie au navigateur
 
 ---
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [ ok ] Cahier des charges lu par les deux membres
+- [ ok ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [ ok ] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
