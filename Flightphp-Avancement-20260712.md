@@ -7,7 +7,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | Hasimanjaka|
+| Membre 1 (nom, prénom) | Hasiman|
 | ETU 1 (numéro étudiant du membre 1) | ETU004359 |
 | Membre 2 (nom, prénom) | Herimino32! |
 | ETU 2 (numéro étudiant du membre 2) | ETU004362 |
@@ -82,15 +82,33 @@
 
 **Droits par rôle :**
 
-| Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
-|---|---|---|---|---|
-| … | … | … | … | … |
+Tableau des droits proposé (C = créer, L = lire, M = modifier, S = supprimer, — = interdit). Il reste à valider avec le client fictif.
+
+| Action | Visiteur | Client | Gestionnaire | Administrateur |
+| --- | --- | --- | --- | --- |
+| Page d'accueil et connexion | L | L | L | L |
+| Inscription | C | — | — | — |
+| Catalogue (sans prix d'achat pour visiteur et client) | L | L | C, L, M, S (logique) | L |
+| Fiche client | — | L, M (la sienne) | C, L, M | L |
+| Devis | — | C (demande), L (les siens), accepter ou refuser | C, L, M | L |
+| Remises | — | — | Accorder, modifier | — |
+| Commandes | — | L (les siennes) | C, L, M, annuler | L |
+| Tableau de bord | — | — | Tous les indicateurs | Indicateurs de comptes |
+| Profil personnel | — | L, M | L, M | L, M |
+| Gestion des comptes et rôles | — | — | — | C, L, M |
+| Journal des actions | — | — | L | L |
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Quel est le rôle d'un opticien-lunetier ? | L'opticien-lunetier conseille les personnes et leur propose des équipements adaptés à leurs besoins visuels. Il intervient notamment dans le choix des montures et des verres, la préparation et l'ajustement des lunettes ainsi que leur délivrance. Il exerce à la fois une activité technique, commerciale et de conseil. | [Ministère de la Santé – Répertoire des métiers](https://sante.gouv.fr/metiers-et-concours/les-metiers-de-la-sante/le-repertoire-des-metiers-de-la-sante-et-de-l-autonomie-fonction-publique/soins/sousfamille/appareillage-de-personnes/metier/opticien-lunetier) ; [ONISEP – Opticien-lunetier](https://www.onisep.fr/ressources/univers-metier/metiers/opticien-lunetier-opticienne-lunetiere) |
+| Quelles sont les principales activités dans une boutique d'optique ? | Le professionnel accueille le client, comprend sa demande et le conseille. Il peut prendre les mesures nécessaires, préparer ou faire monter les équipements, remettre les lunettes et assurer les ajustements ou réparations courantes. Il participe aussi à la vente et au suivi des dossiers clients. | [ONISEP – Opticien-lunetier](https://www.onisep.fr/ressources/univers-metier/metiers/opticien-lunetier-opticienne-lunetiere) ; [Légifrance – Activités de montage et vente en optique-lunetterie](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000028928035/2026-01-03) |
+| Quels produits trouve-t-on dans un magasin d'optique ? | Un magasin d'optique propose principalement des montures de vue, des verres correcteurs, des lunettes solaires et, selon son activité, des lentilles de contact. Il peut également vendre des accessoires comme les étuis et les produits d'entretien. Les caractéristiques et les besoins diffèrent selon chaque famille de produits. | [ONISEP – Opticien-lunetier](https://www.onisep.fr/ressources/univers-metier/metiers/opticien-lunetier-opticienne-lunetiere) ; [Service francophone des métiers et des qualifications – Profil métier Opticien](https://sfmq.cfwb.be/fileadmin/sites/sfmq/uploads/Fichiers/Profils/Dispositifs_medicaux/DISPO_MEDIC-opti-V02-2023.pdf) |
+| Pourquoi l'opticien doit-il connaître les besoins du client ? | Le choix d'un équipement dépend de la correction prescrite, de l'usage prévu, du confort recherché, de la morphologie et du budget du client. L'opticien doit donc écouter et questionner le client avant de lui proposer une solution. Le conseil personnalisé fait partie des compétences essentielles du métier. | [ONISEP – Opticien-lunetier](https://www.onisep.fr/ressources/univers-metier/metiers/opticien-lunetier-opticienne-lunetiere) ; [France compétences – BTS Opticien-lunetier](https://www.francecompetences.fr/recherche/rncp/1084) |
+| À quoi sert une ordonnance dans la vente de lunettes correctrices ? | L'ordonnance contient les indications nécessaires à la réalisation d'un équipement de correction visuelle. Elle permet au professionnel de prendre connaissance de la correction prescrite et de préparer un équipement correspondant. Elle doit être associée au bon dossier client et traitée avec confidentialité. Les règles précises de délivrance dépendent de la réglementation du pays concerné. | [ONISEP – BTS Opticien-lunetier](https://www.onisep.fr/ressources/univers-formation/formations/post-bac/bts-opticien-lunetier) ; [Ministère de la Santé – Répertoire des métiers](https://sante.gouv.fr/metiers-et-concours/les-metiers-de-la-sante/le-repertoire-des-metiers-de-la-sante-et-de-l-autonomie-fonction-publique/soins/sousfamille/appareillage-de-personnes/metier/opticien-lunetier) |
+| Pourquoi établir un devis avant certaines ventes ? | Un équipement correcteur peut comprendre une monture, des verres et différents traitements ou prestations. Son prix dépend donc de la composition de l'équipement et des besoins du client. Le devis permet de présenter les éléments et le prix avant que le client prenne sa décision. Les obligations légales relatives au devis doivent être vérifiées selon le pays, notamment à Madagascar. | [Légifrance – Activités de montage et vente en optique-lunetterie](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000028928035/2026-01-03) ; [ONISEP – Opticien-lunetier](https://www.onisep.fr/ressources/univers-metier/metiers/opticien-lunetier-opticienne-lunetiere) |
+| Quelles sont les étapes entre une demande de devis et la remise des lunettes ? | Le client exprime son besoin et transmet, lorsque nécessaire, son ordonnance. Le professionnel étudie la demande, propose un équipement et communique un devis. Après accord du client, la commande ou la préparation est lancée ; l'équipement est ensuite contrôlé, ajusté et remis au client. Le suivi permet de connaître l'avancement du dossier. | [Légifrance – Activités de montage et vente en optique-lunetterie](https://www.legifrance.gouv.fr/loda/id/JORFTEXT000028928035/2026-01-03) ; [France compétences – BTS Opticien-lunetier](https://www.francecompetences.fr/recherche/rncp/1084) |
 
 ---
 
