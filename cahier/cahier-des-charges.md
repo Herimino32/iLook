@@ -6,6 +6,8 @@ Projet en binôme · ITUniversity · Décembre 2026 · Technologie : Flight PHP
 
 Le contexte choisi est celui d'une **boutique d'optique** (opticien indépendant). Le gérant souhaite une application web pour gérer ses **clients**, ses **montures et verres**, ses **devis** et ses **ventes (commandes)**.
 
+Les clients de la boutique sont eux-mêmes utilisateurs de l'application : ils consultent le catalogue, demandent un devis en ligne et suivent leurs achats. Le gérant traite les demandes, les commandes et le stock.
+
 Le cadre général du cahier des charges ITUniversity est conservé (authentification, rôles, listes, détails, formulaires, suppression, tableau de bord, profil, retours utilisateur). Les libellés sont adaptés au métier : le « produit » devient une **monture** ou un **verre**, et la « commande » est une **vente**, souvent précédée d'un **devis**.
 
 Objectifs principaux :
@@ -14,6 +16,8 @@ Objectifs principaux :
 - Produire des devis clairs, les faire accepter, puis les transformer en vente sans ressaisie.
 - Suivre le catalogue de montures et leur stock.
 - Donner au gérant une vue synthétique de l'activité.
+- Permettre au client de consulter le catalogue, demander un devis, le valider ou le refuser, puis confirmer son achat par **QR code**.
+- Distinguer deux circuits de vente : **avec correction** (ordonnance, devis, acompte, fabrication) et **directe** (solaires, accessoires, sans devis).
 
 ## 2. Organisation et consignes
 
@@ -34,29 +38,54 @@ Répartition proposée (à confirmer entre les deux membres, chacun restant capa
 
 ## 3. Rôles et droits
 
-- **Visiteur** : personne non connectée.
-- **Utilisateur** : employé de la boutique (vendeur, opticien) qui saisit clients, devis et ventes.
-- **Gestionnaire** : responsable de l'activité (gérant).
+Dans ce projet, le client de la boutique est l'utilisateur de l'application. Le rôle « Utilisateur » du modèle ITUniversity (employé qui saisit les commandes) est donc renommé **Client**, et la saisie des devis et des ventes revient au gestionnaire. Cet écart par rapport au modèle est à justifier dans le README.
+
+- **Visiteur** : personne non connectée. Elle consulte le catalogue (sans prix d'achat) et peut s'inscrire ou se connecter.
+- **Client** : visiteur qui a créé un compte. Il demande des devis, les accepte ou les refuse, et suit ses achats.
+- **Gestionnaire** : responsable de l'activité (gérant). Il traite les demandes de devis, propose les devis avec un délai, gère les ventes, le stock et les remises, et confirme les achats par QR code.
 - **Administrateur** : responsable des comptes et des droits.
+
+### 3.1 Parcours simples par rôle
+
+**Visiteur → Client : demande de devis (cas principal, avec correction)**
+
+1. Le visiteur consulte le catalogue (montures, verres, solaires), sans compte.
+2. Il demande un devis : l'application l'invite à créer un compte ou à se connecter.
+3. Il s'inscrit et s'authentifie (rôle Client), puis revient à sa demande.
+4. Il remplit la demande : monture souhaitée, ordonnance jointe, message. Statut du devis : **demandé**.
+5. Le gestionnaire traite la demande : vérifie le stock, chiffre verres et traitements, applique une remise éventuelle, fixe le **délai**, puis envoie. Statut : **proposé**.
+6. Le client consulte le devis et l'**accepte** ou le **refuse**.
+7. S'il accepte, le devis devient une vente et un **QR code** est généré.
+8. Le client présente le QR en boutique ; le gestionnaire le scanne : **l'achat est confirmé** (acompte, stock mis à jour).
+9. Suivi de la vente : en préparation → prête → remise au client.
+
+**Vente directe (solaires, accessoires)** : le gestionnaire saisit la vente au comptoir, sans devis ; le client peut ne pas avoir de compte.
+
+**Gestionnaire** : tableau de bord (devis à traiter, ventes, stock bas) → traite les demandes → confirme les achats par QR → valide les annulations.
+
+**Administrateur** : crée les comptes → attribue les rôles → désactive un compte.
+
+### 3.2 Tableau des droits
 
 Tableau des droits proposé (C = créer, L = lire, M = modifier, S = supprimer, — = interdit). Il reste à valider avec le client fictif.
 
-| Fonctionnalité | Visiteur | Utilisateur | Gestionnaire | Administrateur |
+| Fonctionnalité | Visiteur | Client | Gestionnaire | Administrateur |
 | --- | --- | --- | --- | --- |
 | Page d'accueil et connexion | L | L | L | L |
 | Inscription | C | — | — | — |
-| Clients | — | C, L, M | C, L, M, S | L |
-| Ordonnances d'un client | — | C, L | C, L, M | — |
-| Catalogue montures et verres | — | L | C, L, M, S | L |
-| Stock (ajustements) | — | L | C, L, M | — |
-| Devis | — | C, L, M (les siens, tant que non acceptés) | C, L, M, S | L |
-| Ventes | — | C, L | C, L, M, S (annulation) | L |
-| Tableau de bord | — | Indicateurs limités | Tous les indicateurs | Indicateurs de comptes |
+| Catalogue montures et verres (sans prix d'achat pour visiteur et client) | L | L | C, L, M, S | L |
+| Fiche client | — | L, M (la sienne) | C, L, M, S | L |
+| Ordonnances | — | C, L (les siennes) | C, L, M | — |
+| Devis | — | C (demande), L (les siens), accepter ou refuser | C, L, M, S | L |
+| Remises | — | — | Accorder, modifier | — |
+| Ventes | — | L (les siennes), afficher son QR | C, L, M, S (annulation), confirmer par QR | L |
+| Stock (ajustements) | — | — | C, L, M | — |
+| Tableau de bord | — | — | Tous les indicateurs | Indicateurs de comptes |
 | Profil personnel | — | L, M | L, M | L, M |
 | Gestion des comptes et rôles | — | — | — | C, L, M, S |
 | Journal des actions | — | — | L | L |
 
-Décisions à justifier dans le README : qui peut voir les ordonnances (données de santé), et pourquoi l'administrateur n'y a pas accès par défaut.
+Décisions à justifier dans le README : qui peut voir les ordonnances (données de santé) et pourquoi l'administrateur n'y a pas accès par défaut ; pourquoi seul le gestionnaire accorde les remises ; pourquoi un client ne voit que ses propres devis et ventes (vérification côté serveur de l'appartenance de chaque donnée).
 
 ## 4. Fonctionnalités attendues
 
@@ -65,7 +94,8 @@ Décisions à justifier dans le README : qui peut voir les ordonnances (données
 - Inscription, connexion, déconnexion, réinitialisation du mot de passe.
 - Mots de passe stockés sous forme de hachage avec `password_hash()` et vérifiés avec `password_verify()` (fonctions natives de PHP).
 - Gestion par session côté serveur, avec régénération de l'identifiant de session à la connexion.
-- Un nouveau compte reçoit le rôle Utilisateur ; seul l'Administrateur peut changer un rôle.
+- Un nouveau compte reçoit le rôle Client et une fiche client liée ; seul l'Administrateur peut changer un rôle.
+- Un visiteur qui demande un devis est redirigé vers la connexion, puis revient à sa demande.
 - Pistes à documenter : comment stocker un mot de passe en sécurité ; session ou jeton.
 
 ### 4.2 Autorisation
@@ -141,24 +171,29 @@ Pour chaque écran, prévoir les états : chargement, état vide, succès, erreu
 
 ### 5.1 Ordonnances
 
-Chaque client peut avoir plusieurs ordonnances, avec pour chaque œil : sphère, cylindre, axe, addition, plus l'écart pupillaire, la date et le prescripteur. Les intervalles de valeurs acceptés par la validation doivent être **sourcés** (documentation d'optique ou ophtalmologie) avant d'être codés.
+Chaque client peut avoir plusieurs ordonnances, avec pour chaque œil : sphère, cylindre, axe, addition, plus l'écart pupillaire, la date et le prescripteur. Les intervalles de valeurs acceptés par la validation doivent être **sourcés** (documentation d'optique ou ophtalmologie) avant d'être codés. Le client peut joindre un scan de son ordonnance (image ou PDF) à sa demande de devis ; le gestionnaire saisit les valeurs. Le téléversement est contrôlé (type, taille) et le fichier est stocké hors du dossier `public/`.
 
 ### 5.2 Devis
 
+**Pourquoi un devis ?** Une paire correctrice est faite sur mesure : son prix dépend de la monture, des verres (selon l'ordonnance) et des traitements. Le client doit voir le prix avant de s'engager. Dans certains pays (par exemple la France), le devis est même obligatoire pour l'optique correctrice : à vérifier pour Madagascar et à citer en source dans la note de recherche. Pour les solaires, accessoires ou une monture seule, une vente directe sans devis suffit.
+
+- Le client demande un devis depuis le catalogue (monture souhaitée, message, ordonnance jointe) ; le gestionnaire le prend en charge, vérifie le stock, chiffre verres et traitements, fixe le délai et l'envoie.
 - Un devis est rattaché à un client, éventuellement à une ordonnance, et contient des lignes : monture, verres, traitements (antireflet, durcissement, etc.), main-d'œuvre éventuelle.
 - Numérotation unique et séquentielle (par exemple `DEV-2026-0001`).
-- Statuts : brouillon, envoyé, accepté, refusé, expiré.
-- Durée de validité configurable ; la valeur par défaut est à décider et à justifier.
+- Statuts : demandé (par le client), proposé (par le gestionnaire, avec délai), accepté, refusé, expiré. Un brouillon interne reste possible avant l'envoi.
+- Remise : fixée uniquement par le gestionnaire sur le devis proposé.
+- Deux délais à ne pas confondre : la **validité du devis** (date limite pour accepter, valeur par défaut à décider et justifier) et le **délai de fabrication** annoncé (en jours, à compter de l'acceptation).
 - Un devis accepté devient **non modifiable** ; une modification crée une nouvelle version.
 - Export du devis en PDF (bibliothèque à choisir et justifier, par exemple Dompdf ou TCPDF).
-- Conversion en un clic d'un devis accepté en vente, avec reprise des lignes.
+- À l'acceptation par le client, le devis est converti en vente avec reprise des lignes, puis le QR code est généré (voir 5.7).
 
 ### 5.3 Vente de montures et verres
 
-- Une vente peut venir d'un devis ou être saisie directement (comptoir).
-- Statuts : en préparation (verres commandés ou montage), prête, remise au client, annulée.
+- Une vente vient en principe d'un devis accepté ; le gestionnaire peut aussi la saisir directement (client au comptoir, solaires, accessoires).
+- Statuts : en attente de confirmation (QR), en préparation (verres commandés ou montage), prête, remise au client, annulée.
+- Une vente issue d'un devis commence par un acompte (montant ou pourcentage à décider et justifier) ; une vente directe est payée en une fois.
 - Paiement : acompte et solde, mode de paiement (espèces, mobile money, carte, selon le contexte local). Devise : Ariary (MGA), avec format d'affichage cohérent.
-- À la validation d'une vente, le stock de la monture est décrémenté dans une **transaction SQL** ; en cas d'annulation, il est réincrémenté.
+- À la confirmation de la vente (scan du QR), le stock de la monture est décrémenté dans une **transaction SQL** ; en cas d'annulation, il est réincrémenté. Réserver ou non le stock dès l'acceptation du devis est un point ouvert.
 - Facture ou reçu imprimable.
 
 ### 5.4 Catalogue et stock
@@ -172,20 +207,43 @@ Chaque client peut avoir plusieurs ordonnances, avec pour chaque œil : sphère,
 
 Les ordonnances sont des données de santé. À documenter dans le README : minimisation des données, accès restreint par rôle, absence de données sensibles dans les logs, droit de suppression ou d'anonymisation d'un client. Le cadre légal applicable (Madagascar et éventuellement international) est à rechercher et citer.
 
+### 5.6 Types de lunettes et priorités
+
+La monture n'est qu'un support : ce sont les **verres** qui corrigent la vue. Il est donc possible de vendre tous les genres, mais avec des priorités pour l'application.
+
+| Catégorie | Utilité | Priorité |
+| --- | --- | --- |
+| Montures optiques + verres unifocaux | Myopie, hypermétropie, astigmatisme | **Essentiel** |
+| Verres progressifs / bifocaux | Presbytie | **Essentiel** |
+| Traitements (antireflet, filtre lumière bleue, photochromique) | Confort, écrans, soleil | Options sur le devis |
+| Lunettes solaires (avec ou sans correction) | Protection UV | Niveau 2 |
+| Accessoires (étuis, chiffons, produits d'entretien) | Vente additionnelle | Optionnel |
+| Lentilles de contact | Alternative aux lunettes | Niveau 3 : stock et renouvellement plus complexes, règles propres |
+
+Ordre conseillé : montures + verres + solaires, traitements en options. Aucune affirmation de popularité n'est faite ici ; si le binôme en avance une, elle doit être appuyée sur une source fiable (étude de marché, ordre professionnel).
+
+### 5.7 Confirmation d'achat par QR code
+
+- Quand le client accepte un devis, l'application crée la vente et génère un QR code affiché dans son espace (et imprimable).
+- Le QR ne contient qu'une adresse avec un **jeton aléatoire** (par exemple `/ventes/verifier/<jeton>`), généré avec `random_bytes()`. Il ne contient aucune donnée personnelle ni de santé.
+- Le gestionnaire connecté scanne le QR (ou saisit le code) : la page affiche la vente et lui permet de **confirmer l'achat** (enregistrement de l'acompte, baisse du stock, statut « en préparation »).
+- Le jeton est à usage unique, a une date d'expiration, et sa vérification se fait côté serveur ; un client ne peut pas confirmer lui-même sa vente.
+- Bibliothèque de génération de QR à choisir et justifier. Les règles de sécurité (jeton, expiration, usage unique) sont à sourcer, par exemple dans l'OWASP.
+
 ## 6. Modèle de données
 
 Entités du cahier des charges de base : User, Customer, Category, Product, Order, OrderLine. Entités ajoutées pour l'optique : Prescription, Quote, QuoteLine, Payment. Entité avancée : AuditLog.
 
 | Entité | Attributs principaux | Clés et contraintes |
 | --- | --- | --- |
-| User | id, name, email, password\_hash, role, created\_at | PK id ; email unique ; role dans (utilisateur, gestionnaire, administrateur) |
-| Customer | id, first\_name, last\_name, phone, email, address, birth\_date, notes, deleted\_at | PK id ; téléphone ou e-mail obligatoire |
-| Prescription | id, customer\_id, od\_sphere, od\_cylinder, od\_axis, od\_addition, og\_sphere, og\_cylinder, og\_axis, og\_addition, pupillary\_distance, prescriber, issued\_on | PK id ; FK customer\_id ; contraintes de plage à sourcer |
+| User | id, name, email, password\_hash, role, created\_at | PK id ; email unique ; role dans (client, gestionnaire, administrateur) |
+| Customer | id, first\_name, last\_name, phone, email, address, birth\_date, notes, user\_id, deleted\_at | PK id ; téléphone ou e-mail obligatoire ; user\_id FK nullable et unique (compte lié ; vide pour un client de comptoir sans compte) |
+| Prescription | id, customer\_id, od\_sphere, od\_cylinder, od\_axis, od\_addition, og\_sphere, og\_cylinder, og\_axis, og\_addition, pupillary\_distance, prescriber, issued\_on, scan\_file | PK id ; FK customer\_id ; contraintes de plage à sourcer |
 | Category | id, name, type | PK id ; name unique |
-| Product | id, category\_id, reference, brand, model, material, color, size, gender, purchase\_price, sale\_price, stock, stock\_alert, photo, deleted\_at | PK id ; FK category\_id ; reference unique ; prix ≥ 0 ; stock ≥ 0 |
-| Quote | id, number, customer\_id, prescription\_id, user\_id, status, valid\_until, total, created\_at | PK id ; number unique ; FK customer\_id, prescription\_id (nullable), user\_id |
+| Product | id, category\_id, reference, brand, model, material, color, size, gender, purchase\_price, sale\_price, stock, stock\_alert, photo, lens\_type, lens\_index, deleted\_at | PK id ; FK category\_id ; reference unique ; prix ≥ 0 ; stock ≥ 0 ; lens\_type et lens\_index renseignés seulement pour les verres |
+| Quote | id, number, customer\_id, prescription\_id, user\_id, status, request\_note, lead\_time\_days, valid\_until, discount\_amount, total, requested\_at, created\_at | PK id ; number unique ; FK customer\_id, prescription\_id (nullable), user\_id (gestionnaire, nullable tant que le devis n'est pas pris en charge) ; lead\_time\_days > 0 une fois le devis proposé |
 | QuoteLine | id, quote\_id, product\_id, label, quantity, unit\_price | PK id ; FK quote\_id (CASCADE), product\_id ; quantité > 0 |
-| Order | id, number, customer\_id, quote\_id (nullable), user\_id, status, total, created\_at | PK id ; number unique ; FK customer\_id (RESTRICT), quote\_id, user\_id |
+| Order | id, number, customer\_id, quote\_id (nullable), user\_id, status, qr\_token, qr\_expires\_at, confirmed\_at, discount\_amount, total, created\_at | PK id ; number unique ; FK customer\_id (RESTRICT), quote\_id, user\_id (gestionnaire) ; qr\_token unique |
 | OrderLine | id, order\_id, product\_id, quantity, unit\_price | PK id ; FK order\_id (CASCADE), product\_id ; prix figé à la vente |
 | Payment | id, order\_id, amount, method, paid\_at | PK id ; FK order\_id ; amount > 0 |
 | AuditLog (niveau 3) | id, user\_id, action, entity, entity\_id, created\_at | PK id ; FK user\_id |
@@ -202,14 +260,15 @@ Une ordonnance appartient à un seul client ; un devis, demandé par un client e
 
 &#91;embedded content: MCD · comptes et traçabilité · 4 entités, 3 associations\]
 
-Chaque devis, chaque commande et chaque ligne du journal est attribué à un seul utilisateur.
+Chaque commande et chaque ligne du journal est attribuée à un seul utilisateur ; un devis l'est dès que le gestionnaire le prend en charge.
 
 | Association | Entité A (min,max) | Entité B (min,max) | Attributs portés | Traduction en SQLite |
 | --- | --- | --- | --- | --- |
 | AVOIR | ORDONNANCE (1,1) | CLIENT (0,n) | — | `customer_id` dans `prescription` |
 | BASER SUR | ORDONNANCE (0,n) | DEVIS (0,1) | — | `prescription_id` (nullable) dans `quote` |
 | DEMANDER | CLIENT (0,n) | DEVIS (1,1) | — | `customer_id` dans `quote` |
-| RÉDIGER | UTILISATEUR (0,n) | DEVIS (1,1) | — | `user_id` dans `quote` |
+| RÉDIGER | UTILISATEUR (0,n) | DEVIS (0,1) | — | `user_id` (nullable) dans `quote` |
+| POSSÉDER | UTILISATEUR (0,1) | CLIENT (0,1) | — | `user_id` (nullable, UNIQUE) dans `customer` |
 | TRANSFORMER | DEVIS (0,1) | COMMANDE (0,1) | — | `quote_id` (nullable, UNIQUE) dans `orders` |
 | COMPOSER | DEVIS (1,n) | PRODUIT (0,n) | libellé, quantité, prix unitaire | table `quote_line` |
 | PASSER | CLIENT (0,n) | COMMANDE (1,1) | — | `customer_id` dans `orders` |
@@ -218,6 +277,8 @@ Chaque devis, chaque commande et chaque ligne du journal est attribué à un seu
 | RÉGLER | COMMANDE (0,n) | PAIEMENT (1,1) | — | `order_id` dans `payment` |
 | CLASSER | PRODUIT (1,1) | CATÉGORIE (0,n) | — | `category_id` dans `product` |
 | TRACER | JOURNAL (1,1) | UTILISATEUR (0,n) | — | `user_id` dans `audit_log` |
+
+Comptes clients : l'association POSSÉDER (UTILISATEUR (0,1) – CLIENT (0,1)) est à ajouter au MCD, et RÉDIGER passe à (0,1) côté DEVIS tant que le gestionnaire n'a pas pris la demande en charge. Les deux schémas du MCD sont à mettre à jour en conséquence.
 
 ### Du MCD au MLD avec SQLite
 
@@ -246,6 +307,7 @@ Particularités de SQLite à respecter et à justifier dans le README :
 | Front-end | HTML, CSS, JavaScript léger, éventuellement un framework CSS | Accessibilité et simplicité |
 | Graphiques | Chart.js ou équivalent | À comparer |
 | PDF | Dompdf ou TCPDF | À comparer |
+| QR code | Bibliothèque PHP de génération de QR (à choisir) | À comparer ; le QR ne contient qu'une adresse avec jeton aléatoire |
 | Dépendances | Composer | Gestion et verrouillage des versions |
 | Versionnement | Git, branches par fonctionnalité | Travail en binôme |
 
@@ -255,8 +317,8 @@ Structure de dossiers proposée : `public/` (point d'entrée `index.php`), `app/
 
 | Besoin de design | Décisions et pistes à documenter |
 | --- | --- |
-| Comprendre l'utilisateur | Personas : vendeur au comptoir, opticien, gérant, administrateur. Parcours principal : accueillir un client → saisir l'ordonnance → composer un devis → le convertir en vente |
-| Structurer l'information | Menu selon le rôle : Clients, Catalogue, Devis, Ventes, Tableau de bord, Administration. Un tri par cartes peut servir à valider ce regroupement avec de vrais utilisateurs |
+| Comprendre l'utilisateur | Personas : client (visiteur puis connecté), gérant, administrateur. Parcours principal : consulter le catalogue → demander un devis → accepter ou refuser le devis proposé → présenter le QR code en boutique |
+| Structurer l'information | Menu selon le rôle : Catalogue (tous) ; Mes devis, Mes achats, Profil (client) ; Clients, Devis, Ventes, Stock, Tableau de bord (gestionnaire) ; Administration (administrateur). Un tri par cartes peut servir à valider ce regroupement avec de vrais utilisateurs |
 | Identité visuelle | Charte : nom de la boutique, logo, palette, typographies, ton des messages |
 | Mise en forme | Grille, échelle d'espacement, hiérarchie typographique : choix à justifier |
 | Couleur et accessibilité | Contraste minimal : se référer aux critères WCAG 2.1 (W3C) ; taille des zones tactiles : valeur à citer depuis la source retenue |
@@ -264,13 +326,13 @@ Structure de dossiers proposée : `public/` (point d'entrée `index.php`), `app/
 | Retour visuel et états | États à dessiner par composant : normal, survol, focus, désactivé, erreur, chargement |
 | Prototyper et tester | Outil de maquette (Figma, Penpot, etc.) ; test avec un petit nombre d'utilisateurs, protocole à décrire |
 
-Écrans à maquetter : connexion, inscription, tableau de bord, liste et fiche client, formulaire d'ordonnance, catalogue, fiche monture, création de devis, aperçu PDF du devis, liste et détail de vente, profil, administration des comptes, page 404.
+Écrans à maquetter : connexion, inscription, tableau de bord, liste et fiche client, formulaire d'ordonnance, catalogue, fiche monture, demande de devis, proposition de devis, mes devis (accepter ou refuser), QR code d'achat et écran de vérification, aperçu PDF du devis, liste et détail de vente, profil, administration des comptes, page 404.
 
 ## 9. Niveaux de réalisation
 
 - **Niveau 1, socle** : inscription, connexion, rôles, gestion des clients (liste, détail, formulaire, suppression).
-- **Niveau 2, complet** : montures et verres, devis, ventes, tri, recherche, filtres, ordonnances, tableau de bord, profil, gestion du stock.
-- **Niveau 3, avancé** : mot de passe oublié par e-mail, historique des devis (versions), corbeille (restauration), journal des actions, export PDF des devis et factures, paiements échelonnés.
+- **Niveau 2, complet** : montures et verres, demande et validation de devis par le client, ventes, QR code de confirmation (lien avec jeton), tri, recherche, filtres, ordonnances, tableau de bord, profil, gestion du stock.
+- **Niveau 3, avancé** : mot de passe oublié par e-mail, historique des devis (versions), corbeille (restauration), journal des actions, export PDF des devis et factures, paiements échelonnés, lentilles de contact, lecture du QR par la caméra (sinon saisie manuelle du code).
 
 Objectif du binôme : niveau 2 complet, puis les éléments du niveau 3 par ordre de valeur (PDF du devis en priorité).
 
@@ -284,14 +346,15 @@ Objectif du binôme : niveau 2 complet, puis les éléments du niveau 3 par ordr
 
 ## 11. Scénario de démonstration
 
-1. S'inscrire et se connecter.
-2. Créer un client et saisir son ordonnance.
-3. Créer un devis avec une monture et des verres, puis l'accepter.
-4. Convertir le devis en vente et vérifier la baisse du stock.
-5. Filtrer la liste des montures (marque, prix).
-6. Tenter une action interdite avec un compte Utilisateur (par exemple supprimer une vente) : refus affiché.
-7. Supprimer un client ou une monture avec confirmation.
-8. Consulter le tableau de bord.
+1. En visiteur, consulter le catalogue, puis demander un devis : redirection vers l'inscription.
+2. S'inscrire, se connecter (rôle Client), joindre son ordonnance et envoyer la demande.
+3. En gestionnaire, traiter la demande : choisir verres et traitements, fixer remise et délai, envoyer le devis.
+4. En client, accepter le devis : la vente est créée et le QR code s'affiche.
+5. En gestionnaire, scanner le QR : l'achat est confirmé, le stock baisse.
+6. Filtrer la liste des montures (marque, prix).
+7. Tenter une action interdite avec un compte Client (par exemple ouvrir le devis d'un autre client ou accorder une remise) : refus affiché.
+8. Supprimer un client ou une monture avec confirmation.
+9. Consulter le tableau de bord.
 
 ## 12. Points ouverts à trancher par le binôme
 
@@ -301,3 +364,9 @@ Objectif du binôme : niveau 2 complet, puis les éléments du niveau 3 par ordr
 - Gestion de la TVA ou des taxes applicables localement.
 - Hébergement cible et envoi d'e-mails (service SMTP à choisir).
 - Cadre légal pour les données de santé.
+- Devis obligatoire ou non pour l'optique correctrice à Madagascar (source à citer).
+- Pourcentage d'acompte par défaut.
+- Lentilles de contact : hors périmètre ou niveau 3.
+- Sens exact du QR : preuve d'acceptation présentée en boutique et scannée par le gérant (hypothèse retenue ici), ou autre usage (retrait, paiement) à confirmer.
+- Rôle employé du modèle ITUniversity fusionné dans le gestionnaire : à justifier, ou ajouter un rôle Vendeur si la boutique a du personnel.
+- Réservation du stock à l'acceptation du devis ou seulement à la confirmation par QR.
