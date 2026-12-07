@@ -94,18 +94,35 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [ ok] Attributs, types, clés et contraintes définis pour chaque entité
+- [ok ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [ ok] Fichier `schema.sql` écrit
+- [ ok] Fichier `seed.sql` avec des données de démonstration
+- [ ok] Base SQLite créée à partir des scripts
+- [ok ] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
+- `utilisateurs` : comptes et rôles
+- `clients` : profils des clients
+- `categories` : catégories du catalogue
+- `produits` : montures, verres et accessoires
+- `devis` : demandes et propositions de devis
+- `lignes_devis` : détail des devis
+- `commandes` : commandes
+- `lignes_commande` : détail des commandes
+- `journaux_audit` : historique des actions (table avancée)
 
-…
+### clés, contraintes, suppression logique ou non
+Chaque table possède une clé primaire auto-incrémentée et les relations utilisent des clés étrangères.
 
-**Difficultés rencontrées :** …
+Les e-mails, références des produits et numéros de devis/commandes sont uniques.
+Les produits utilisent une suppression logique pour préserver l'historique.
+Les devis, commandes et clients sont conservés pour préserver les opérations commerciales.
+L'acceptation d'un devis crée une commande indépendante en copiant ses lignes et ses prix.
+
+
+**Difficultés rencontrées :**
+la conception de la base est tres difficile car on doit predire tous les cas reels et adapter selon les besoins et penser la maniere dont elle evoluera sans casser les anciens données  .
 
 ---
 
