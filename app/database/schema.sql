@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS clients (
     adresse         TEXT,
     date_naissance      TEXT,
     notes           TEXT,
-    utilisateur_id         INTEGER NOT NULL UNIQUE,
+    utilisateur_id         INTEGER  UNIQUE,
     date_creation      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     CONSTRAINT ck_customer_contact
         CHECK (
