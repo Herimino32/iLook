@@ -82,15 +82,44 @@
 
 **Droits par rôle :**
 
+(Légende : C = créer, L = lire, M = modifier, S = supprimer, — = interdit. La colonne « Utilisateur » correspond au rôle Client de notre projet.)
+
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Page d'accueil et connexion | L | L | L | L |
+| Inscription | C | — | — | — |
+| Catalogue montures et verres (sans prix d'achat pour visiteur et client) | L | L | C, L, M, S | L |
+| Fiche client | — | L, M (la sienne) | C, L, M, S | L |
+| Ordonnances | — | C, L (les siennes) | C, L, M | — |
+| Devis | — | C (demande), L (les siens), accepter ou refuser | C, L, M, S (proposer avec délai et remise) | L |
+| Remises | — | — | Accorder, modifier | — |
+| Ventes | — | L (les siennes), afficher son QR | C, L, M, S (annulation), confirmer par QR | L |
+| Stock (ajustements) | — | — | C, L, M | — |
+| Tableau de bord | — | — | Tous les indicateurs | Indicateurs de comptes |
+| Profil personnel (nom, e-mail, mot de passe) | — | L, M | L, M | L, M |
+| Gestion des comptes et rôles | — | — | — | C, L, M, S |
+| Journal des actions | — | — | L | L |
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Stocker un mot de passe en sécurité | On ne garde jamais le mot de passe en clair, seulement son empreinte, calculée par un algorithme lent avec un sel. En PHP, `password_hash()` crée l'empreinte et `password_verify()` la compare à la connexion. MD5 et SHA1 sont trop rapides à attaquer. Choix : `password_hash()` avec l'algorithme par défaut. | Manuel PHP : https://www.php.net/manual/fr/function.password-hash.php ; OWASP : https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html |
+| Session ou jeton | Avec une session, les données restent sur le serveur et le navigateur garde seulement un identifiant dans un cookie. Avec un jeton (JWT), les infos voyagent dans le jeton. Choix : session, plus simple pour une application Flight classique et facile à couper. On change l'identifiant à la connexion. | OWASP : https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html |
+| Authentification et autorisation, où vérifier les droits | L'authentification dit qui est la personne, l'autorisation dit ce qu'elle peut faire. Les droits se vérifient côté serveur, avant chaque route, car cacher un bouton ne protège pas. Un client ne doit voir que ses propres devis et ventes. | OWASP : https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html |
+| Que désigne une route, adresse inexistante | Une route lie une adresse et une méthode (GET, POST) à une fonction, par exemple `Flight::route('/clients/@id', ...)`. Si aucune route ne correspond, on affiche une page 404 avec `Flight::map('notFound', ...)`. Pour un identifiant inexistant, on vérifie le résultat de la requête puis on renvoie la 404. | Documentation Flight, routage : https://docs.flightphp.com/fr/v3/learn/routing |
+| Pagination côté client ou serveur | Côté client on charge tout, ce qui devient trop lourd quand la table grandit. Côté serveur, la requête ne renvoie qu'une page avec `LIMIT` et `OFFSET`. Choix : serveur, 10 lignes par page (valeur choisie par nous). | SQLite, SELECT : https://www.sqlite.org/lang_select.html |
+| Trier et filtrer sans tout charger | Le tri et les filtres se font dans la requête SQL (`ORDER BY`, `WHERE`), pas en PHP. La colonne de tri vient d'une liste autorisée, et les valeurs passent par des requêtes préparées contre l'injection SQL. | OWASP : https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html |
+| Problème N+1 | On fait une requête pour la liste, puis une de plus par ligne pour les données liées : 1 + N requêtes, donc lent. On l'évite avec un `JOIN` ou une requête groupée (`WHERE ... IN (...)`). | Laravel, eager loading : https://laravel.com/docs/eloquent-relationships#eager-loading |
+| Où valider, double envoi | La validation côté serveur est obligatoire, celle du navigateur n'est qu'un confort. On échappe les sorties HTML (XSS) et on met un jeton CSRF. Contre le double envoi : redirection après un POST réussi et bouton désactivé à l'envoi. | OWASP : https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html ; MDN : https://developer.mozilla.org/fr/docs/Web/HTTP/Redirections |
+| Suppression logique ou définitive | La suppression logique marque la ligne (`deleted_at`) sans l'effacer, ce qui garde l'historique. Choix : logique pour clients, produits et devis. Un client avec des ventes ne peut pas être supprimé (`RESTRICT`). Il faut activer `PRAGMA foreign_keys = ON`. | SQLite, clés étrangères : https://www.sqlite.org/foreignkeys.html |
+| Indicateurs et graphique | Indicateurs : chiffre d'affaires, nombre de ventes, devis en attente, taux de conversion, stock bas. Une courbe montre l'évolution dans le temps, des barres comparent des catégories (ventes par marque). Choix : Chart.js. | Documentation Chart.js : https://www.chartjs.org/docs/latest/ |
+| Vérification supplémentaire | Pour changer le mot de passe ou l'e-mail, on redemande le mot de passe actuel. Ce sont des actions sensibles : une session volée ne doit pas suffire à prendre le compte. | OWASP : https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html |
+| Erreur sans détail technique | L'utilisateur voit un message simple et le détail va dans un fichier de log. Le message de connexion ne dit pas si c'est l'e-mail ou le mot de passe qui est faux. | OWASP : https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html |
+| États d'un écran | Chaque écran prévoit : chargement, liste vide, succès, erreur de validation, erreur serveur. L'état vide doit guider vers l'action suivante. | Nielsen Norman Group : https://www.nngroup.com/articles/visibility-system-status/ |
+| Contraste et zone tactile | WCAG 2.1 demande un contraste d'au moins 4,5:1 pour le texte normal (critère 1.4.3). Pour les zones tactiles, WCAG 2.1 recommande 44 × 44 px (critère 2.5.5) et WCAG 2.2 exige au minimum 24 × 24 px (critère 2.5.8). Choix : 44 × 44 pour les boutons principaux. | W3C WCAG 2.1 : https://www.w3.org/TR/WCAG21/ ; WCAG 2.2 : https://www.w3.org/TR/WCAG22/ |
+| Persona, parcours, test avec peu d'utilisateurs | Un persona est un utilisateur type inventé (le client, le gérant). Un parcours décrit les étapes pour atteindre un but, par exemple demander un devis. Pour tester, environ 5 personnes révèlent l'essentiel des problèmes, puis on corrige et on recommence. | Nielsen Norman Group : https://www.nngroup.com/articles/persona/ ; https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/ |
+| Points ouverts | Plages de valeurs d'une ordonnance, devis obligatoire à Madagascar, loi sur les données de santé, pourcentage d'acompte, réservation du stock à l'acceptation du devis. Pas encore de sources. | À compléter |
 
 ---
 
