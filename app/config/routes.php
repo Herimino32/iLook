@@ -7,6 +7,7 @@ use flight\net\Router;
 use app\controllers\ClientController;
 use app\controllers\AuthController;
 use app\middlewares\AuthMiddleware;
+use app\controllers\ProductController;
 /** 
  * @var Router $router 
  * @var Engine $app
@@ -41,6 +42,14 @@ $router->group('', function (Router $router) use ($app) {
 			$router->get('/@id:[0-9]+', [ClientController::class, 'show']);
 		}, [new AuthMiddleware(['client', 'gestionnaire', 'administrateur'])]);
 	});
+	$router->group('/products', function (Router $router) {
+
+    // Lecture publique : visiteurs et utilisateurs connectés
+    $router->get('/', [ProductController::class, 'index']);
+
+    // Écriture réservée au gestionnaire (à ajouter ensuite)
+
+});
 	$router->get('/', function () use ($app) {
 		$app->render('welcome', ['message' => 'Niova !You are gonna do great things!']);
 	});

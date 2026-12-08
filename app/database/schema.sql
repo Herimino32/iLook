@@ -283,3 +283,6 @@ BEGIN
      WHERE id = NEW.id;
 END;
 
+ALTER TABLE produits
+ADD COLUMN stock INTEGER NOT NULL DEFAULT 0
+CHECK (stock >= 0);
