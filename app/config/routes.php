@@ -5,6 +5,7 @@ use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
 use app\controllers\ClientController;
+use app\controllers\AuthController;
 /** 
  * @var Router $router 
  * @var Engine $app
@@ -21,6 +22,8 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/create', [ClientController::class, 'create']);
         $router->post('/', [ClientController::class, 'store']);
 	});
+	$router->get('/inscription', [AuthController::class, 'showRegister']);
+	$router->post('/inscription', [AuthController::class, 'register']);
 	$router->get('/', function () use ($app) {
 		$app->render('welcome', ['message' => 'Niova !You are gonna do great things!']);
 	});
