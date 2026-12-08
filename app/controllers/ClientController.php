@@ -1,6 +1,8 @@
 <?php
 namespace app\controllers;
 use app\models\Client;
+use app\utils\Acces;
+use app\utils\Csrf;
 use Flight;
 use DateTimeImmutable;
 require_once __DIR__ . '/../models/Client.php';
@@ -83,7 +85,16 @@ class ClientController
             Flight::render('errors/404');
             return;
         }
-    
+
+        $utilisateur = Acces::utilisateur();
+        if (
+            $utilisateur !== null
+            && ($utilisateur['role'] ?? null) === 'client'
+            && (int) $client['utilisateur_id'] !== (int) ($utilisateur['id'] ?? 0)
+        ) {
+            Acces::refuser();
+        }
+
         Flight::render('clients/show', [
             'client' => $client
         ]);
@@ -95,7 +106,8 @@ public function create(): void
 {
     Flight::render('clients/create', [
         'erreurs' => [],
-        'ancien' => []
+        'ancien' => [],
+        'csrf' => Csrf::token(),
     ]);
 }
 
@@ -104,6 +116,10 @@ public function create(): void
  */
 public function store(): void
 {
+    if (!Csrf::verifier($_POST['csrf'] ?? null)) {
+        Acces::refuser();
+    }
+
     $ancien = [
         'prenom' => trim($_POST['prenom'] ?? ''),
         'nom_famille' => trim($_POST['nom_famille'] ?? ''),
@@ -156,7 +172,8 @@ public function store(): void
     if (!empty($erreurs)) {
         Flight::render('clients/create', [
             'erreurs' => $erreurs,
-            'ancien' => $ancien
+            'ancien' => $ancien,
+            'csrf' => Csrf::token(),
         ]);
         return;
     }

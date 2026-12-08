@@ -169,7 +169,13 @@ la conception de la base est tres difficile car on doit predire tous les cas ree
 | Suppression avec confirmation | [ok ] |12/8/2026 |ETU004359|
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
-
+- Organisation du code : architecture MVC pour séparer les responsabilités :
+  - Client.php : gestion des données et requêtes SQL.
+  - ClientController.php : traitement des requêtes et logique métier.
+  - views/clients/ : affichage des pages.
+- Gestion des erreurs : affichage d'une page 404 lorsqu'un client n'existe pas et utilisation de requêtes préparées PDO pour sécuriser les accès à la base de données.
+- Validation : contrôles côté navigateur (HTML5 et JavaScript) et côté serveur (PHP) pour vérifier les champs obligatoires, l'adresse e-mail, la date de naissance et les coordonnées.
+- Suppression logique : utilisation de deleted_at pour désactiver un client sans supprimer définitivement ses données.
 …
 
 ---
@@ -178,20 +184,16 @@ la conception de la base est tres difficile car on doit predire tous les cas ree
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [ok] | 08/12/2026 | 4362 |
+| Connexion avec mot de passe haché | [ok] | 08/12/2026 | 4362 |
+| Déconnexion | [ok] | 08/12/2026 | 4362 |
+| Protection des pages selon le rôle | [ok] | 08/12/2026 | 4362 |
+| Contrôle des droits sur chaque route | [ok] | 08/12/2026 | 4362 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
-- Organisation du code : architecture MVC pour séparer les responsabilités :
-  - Client.php : gestion des données et requêtes SQL.
-  - ClientController.php : traitement des requêtes et logique métier.
-  - views/clients/ : affichage des pages.
-- Gestion des erreurs : affichage d'une page 404 lorsqu'un client n'existe pas et utilisation de requêtes préparées PDO pour sécuriser les accès à la base de données.
-- Validation : contrôles côté navigateur (HTML5 et JavaScript) et côté serveur (PHP) pour vérifier les champs obligatoires, l'adresse e-mail, la date de naissance et les coordonnées.
-- Suppression logique : utilisation de deleted_at pour désactiver un client sans supprimer définitivement ses données.
+
+Test prévu : connecté comme client, remplacer l’identifiant de sa fiche par celui d’un autre client. Le serveur doit répondre 403 ; ce test HTTP reste à exécuter, donc son résultat n’est pas encore vérifié.
+
 
 ---
 

@@ -14,6 +14,8 @@
 
 <form action="/clients" method="POST" id="form-client">
 
+    <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
+
     <div>
         <label for="prenom">Prénom *</label>
         <input
@@ -88,7 +90,7 @@
 
 </form>
 
-<script>
+<script nonce="<?= htmlspecialchars(Flight::get('csp_nonce'), ENT_QUOTES, 'UTF-8') ?>">
     const formulaire = document.getElementById('form-client');
     const telephone = document.getElementById('telephone');
     const email = document.getElementById('email');
