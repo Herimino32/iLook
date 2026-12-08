@@ -161,15 +161,21 @@ la conception de la base est tres difficile car on doit predire tous les cas ree
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Liste | [ ok] | 12/07/2026|ETU004359|
-| Pagination | [ ] | … | … |
+| Pagination | [ ok] |12/08/2026 |ETU004359 |
 | Détail | [ok ] |12/07/2026 |ETU004359|
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [ok ] |12/8/2026 | ETU004359 |
 | Formulaire de création avec validation côté serveur | [ok ] |12/07/2026 |ETU004359|
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Modification | [ ok] |12/08/2026 | ETU004359 |
+| Suppression avec confirmation | [ok ] |12/8/2026 |ETU004359|
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
-
+- Organisation du code : architecture MVC pour séparer les responsabilités :
+  - Client.php : gestion des données et requêtes SQL.
+  - ClientController.php : traitement des requêtes et logique métier.
+  - views/clients/ : affichage des pages.
+- Gestion des erreurs : affichage d'une page 404 lorsqu'un client n'existe pas et utilisation de requêtes préparées PDO pour sécuriser les accès à la base de données.
+- Validation : contrôles côté navigateur (HTML5 et JavaScript) et côté serveur (PHP) pour vérifier les champs obligatoires, l'adresse e-mail, la date de naissance et les coordonnées.
+- Suppression logique : utilisation de deleted_at pour désactiver un client sans supprimer définitivement ses données.
 …
 
 ---
@@ -188,17 +194,21 @@ la conception de la base est tres difficile car on doit predire tous les cas ree
 
 Test prévu : connecté comme client, remplacer l’identifiant de sa fiche par celui d’un autre client. Le serveur doit répondre 403 ; ce test HTTP reste à exécuter, donc son résultat n’est pas encore vérifié.
 
+
 ---
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [ ok] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [ ok] Messages de succès et d'erreur présents
+- [ ok] État « liste vide » présent
+- [ ok] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** 
+ - Couleurs : thème clair premium, fond ivoire, texte noir encre, accent or (#9c7a3c), en-tête noir avec le logo or. Les statuts ont leurs couleurs : ambre pour en attente, bleu pour envoyé ou confirmé, vert pour accepté ou terminé, rouge pour refusé ou annulé.
 
+ - Polices : Cormorant Garamond (serif élégant) pour le logo, les titres, les prix et les totaux. Inter (sans-serif lisible) pour les tableaux, formulaires et textes courants.
+ - Composants : cartes blanches à fin liseré et coins arrondis, boutons noir, or ou contour, badges de statut en pilule, tableaux aérés avec montants alignés à droite en Ariary, champs d’au moins 44 px de haut. Le menu change selon le rôle, et le tableau de bord KPI est réservé à l’administrateur.
 ---
 
 ## Étape 9 : Jalon de fin de séance
@@ -226,8 +236,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 | Hasiman |
+| Membre 2 | |
 
 ---
 

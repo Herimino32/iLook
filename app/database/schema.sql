@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS clients (
     notes           TEXT,
     utilisateur_id         INTEGER  UNIQUE,
     date_creation      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    deleted_at TEXT DEFAULT NULL,
     CONSTRAINT ck_customer_contact
         CHECK (
             (telephone IS NOT NULL AND length(trim(telephone)) > 0)
@@ -281,3 +282,4 @@ BEGIN
                            FROM lignes_commande WHERE commande_id = NEW.id) - NEW.montant_remise)
      WHERE id = NEW.id;
 END;
+

@@ -26,12 +26,13 @@ $router->group('', function (Router $router) use ($app) {
 	}, [new AuthMiddleware()]);
 
 	$router->group('/clients', function (Router $router) {
-		// La route create doit précéder le paramètre numérique.
+		// Les routes statiques et d'édition précèdent la route avec identifiant.
 		$router->group('', function (Router $router) {
 			$router->get('/create', [ClientController::class, 'create']);
-		}, [new AuthMiddleware(['gestionnaire'])]);
-		$router->group('', function (Router $router) {
 			$router->post('/', [ClientController::class, 'store']);
+			$router->get('/@id:[0-9]+/edit', [ClientController::class, 'edit']);
+			$router->post('/@id:[0-9]+/update', [ClientController::class, 'update']);
+			$router->post('/@id:[0-9]+/delete', [ClientController::class, 'destroy']);
 		}, [new AuthMiddleware(['gestionnaire'])]);
 		$router->group('', function (Router $router) {
 			$router->get('/', [ClientController::class, 'index']);

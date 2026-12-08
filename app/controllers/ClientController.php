@@ -21,29 +21,68 @@ class ClientController
      */
     public function index(): void
     {
-        $clients = $this->clientModel->getAll();
-
+        $parPage = 10;
+    
+        // Récupérer le numéro de page depuis l'URL
+        $page = filter_var(
+            $_GET['page'] ?? 1,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+    
+        if ($page === false) {
+            $page = 1;
+        }
+    
+        // Nombre total de clients
+        $totalClients = $this->clientModel->countAll();
+    
+        // Nombre total de pages
+        $totalPages = (int) ceil($totalClients / $parPage);
+    
+        // Éviter de demander une page inexistante
+        $totalPages = max(1, $totalPages);
+    
+        if ($page > $totalPages) {
+            $page = $totalPages;
+        }
+    
+        // Calcul du décalage
+        $decalage = ($page - 1) * $parPage;
+    
+        // Récupérer les clients de la page
+        $clients = $this->clientModel->getPaginated(
+            $parPage,
+            $decalage
+        );
+    
         Flight::render('clients/index', [
-            'clients' => $clients
+            'clients' => $clients,
+            'page' => $page,
+            'totalPages' => $totalPages,
+            'totalClients' => $totalClients
         ]);
     }
-
     /**
      * Détail d'un client
      */
     public function show(string $id): void
     {
-            $id = (int) $id;
-
+        $id = (int) $id;
+    
         if ($id <= 0) {
-            Flight::halt(404, 'Client introuvable');
+            Flight::response()->status(404);
+    
+            Flight::render('errors/404');
             return;
         }
-
+    
         $client = $this->clientModel->getById($id);
-
+    
         if ($client === false) {
-            Flight::halt(404, 'Client introuvable');
+            Flight::response()->status(404);
+    
+            Flight::render('errors/404');
             return;
         }
 
@@ -60,7 +99,6 @@ class ClientController
             'client' => $client
         ]);
     }
-
 /**
  * Afficher le formulaire de création.
  */
@@ -155,5 +193,120 @@ public function store(): void
 
     Flight::redirect('/clients/' . $id);
 }
+public function edit(string $id): void
+{
+    $id = (int) $id;
 
+    $client = $this->clientModel->getById($id);
+
+    if (!$client) {
+        Flight::response()->status(404);
+        Flight::render('errors/404');
+        return;
+    }
+
+    Flight::render('clients/edit', [
+        'client' => $client,
+        'erreurs' => []
+    ]);
+}
+public function update(string $id): void
+{
+    $id = (int) $id;
+
+    $client = $this->clientModel->getById($id);
+
+    if (!$client) {
+        Flight::response()->status(404);
+        Flight::render('errors/404');
+        return;
+    }
+
+    $donnees = [
+        'prenom' => trim($_POST['prenom'] ?? ''),
+        'nom_famille' => trim($_POST['nom_famille'] ?? ''),
+        'telephone' => trim($_POST['telephone'] ?? ''),
+        'email' => trim($_POST['email'] ?? ''),
+        'adresse' => trim($_POST['adresse'] ?? ''),
+        'date_naissance' => trim($_POST['date_naissance'] ?? ''),
+        'notes' => trim($_POST['notes'] ?? '')
+    ];
+
+    $erreurs = [];
+
+    // Prénom
+    if ($donnees['prenom'] === '') {
+        $erreurs['prenom'] = 'Le prénom est obligatoire.';
+    }
+
+    // Nom
+    if ($donnees['nom_famille'] === '') {
+        $erreurs['nom_famille'] = 'Le nom est obligatoire.';
+    }
+
+    // Téléphone ou email
+    if ($donnees['telephone'] === '' && $donnees['email'] === '') {
+        $erreurs['contact'] = 'Un téléphone ou un email est obligatoire.';
+    }
+
+    // Format email
+    if (
+        $donnees['email'] !== ''
+        && !filter_var($donnees['email'], FILTER_VALIDATE_EMAIL)
+    ) {
+        $erreurs['email'] = 'Adresse email invalide.';
+    }
+
+    // Date de naissance
+    if ($donnees['date_naissance'] !== '') {
+        $date = DateTimeImmutable::createFromFormat(
+            '!Y-m-d',
+            $donnees['date_naissance']
+        );
+
+        if (
+            !$date
+            || $date->format('Y-m-d') !== $donnees['date_naissance']
+        ) {
+            $erreurs['date_naissance'] = 'Date invalide.';
+        } elseif ($date > new DateTimeImmutable('today')) {
+            $erreurs['date_naissance'] = 'La date ne peut pas être dans le futur.';
+        }
+    }
+
+    if (!empty($erreurs)) {
+        Flight::render('clients/edit', [
+            'client' => array_merge($client, $donnees),
+            'erreurs' => $erreurs
+        ]);
+        return;
+    }
+
+    // Transformer les chaînes vides en NULL
+    foreach (['telephone', 'email', 'adresse', 'date_naissance', 'notes'] as $champ) {
+        if ($donnees[$champ] === '') {
+            $donnees[$champ] = null;
+        }
+    }
+
+    $this->clientModel->update($id, $donnees);
+
+    Flight::redirect('/clients/' . $id);
+}
+public function destroy(string $id): void
+{
+    $id = (int) $id;
+
+    $client = $this->clientModel->getById($id);
+
+    if (!$client) {
+        Flight::response()->status(404);
+        Flight::render('errors/404');
+        return;
+    }
+
+    $this->clientModel->delete($id);
+
+    Flight::redirect('/clients');
+}
 }
