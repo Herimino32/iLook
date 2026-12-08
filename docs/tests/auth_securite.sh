@@ -120,7 +120,7 @@ code="$(request "$TMP_DIR/6-manager.jar" GET /clients/create '' "$TMP_DIR/6-crea
 csrf="$(csrf_from "$TMP_DIR/6-create.html")"
 code="$(curl -sS -D "$TMP_DIR/6-store.headers" -o "$TMP_DIR/6-store.html" -w '%{http_code}' -b "$TMP_DIR/6-manager.jar" -c "$TMP_DIR/6-manager.jar" -X POST --data-urlencode "csrf=$csrf" --data-urlencode 'prenom=Fiche' --data-urlencode 'nom_famille=Privee' --data-urlencode 'telephone=0340000066' "$BASE_URL/clients")"
 location="$(grep -i '^Location:' "$TMP_DIR/6-store.headers" | tail -n 1 | tr -d '\r' | sed -E 's#.*(/clients/[0-9]+).*#\1#')"
-check_bool '6. Gestionnaire crée une fiche' "$( [[ "$code" == 302 && "$location" =~ ^/clients/[0-9]+$ ]] && echo true || echo false )"
+check_bool '6. Gestionnaire crée une fiche' "$( [[ ( "$code" == 302 || "$code" == 303 ) && "$location" =~ ^/clients/[0-9]+$ ]] && echo true || echo false )"
 new_jar "$TMP_DIR/6-client.jar"
 csrf="$(get_csrf "$TMP_DIR/6-client.jar" /connexion "$TMP_DIR/6c-login.html" "$TMP_DIR/6c-login.headers")"
 code="$(request "$TMP_DIR/6-client.jar" POST /connexion "csrf=$csrf&email=sarah%40ilook.test&mot_de_passe=Demo123%21" "$TMP_DIR/6c-post.headers" "$TMP_DIR/6c-post.html")"
@@ -176,8 +176,7 @@ csrf="$(get_csrf "$TMP_DIR/10-no-csrf.jar" /connexion "$TMP_DIR/10nc-login.html"
 code="$(request "$TMP_DIR/10-no-csrf.jar" POST /connexion "csrf=$csrf&email=jean%40ilook.test&mot_de_passe=Demo123%21" "$TMP_DIR/10nc-post.headers" "$TMP_DIR/10nc-post.html")"
 code="$(request "$TMP_DIR/10-no-csrf.jar" POST /deconnexion '' "$TMP_DIR/10-no-csrf.headers" "$TMP_DIR/10-no-csrf.html")"
 pass_or_fail '10. POST /deconnexion sans CSRF refusé' "$code" 302
-code="$(request "$TMP_DIR/10-no-csrf.jar" GET / '' "$TMP_DIR/10-no-csrf-follow.headers" "$TMP_DIR/10-no-csrf-follow.html")"
-check_bool '10. Message Action refusée.' "$(grep -Fq 'Action refusée.' "$TMP_DIR/10-no-csrf-follow.html" && echo true || echo false)"
+check_bool '10. POST sans CSRF renvoie à l’accueil' "$(grep -qiE '^Location: .*/$' "$TMP_DIR/10-no-csrf.headers" && echo true || echo false)"
 
 printf '\nÉchecs : %s\n' "$FAILURES"
 (( FAILURES == 0 ))

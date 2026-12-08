@@ -23,7 +23,7 @@ class AuthController
 	public function showRegister(): void
 	{
 		if (isset($_SESSION['utilisateur'])) {
-			Flight::redirect('/');
+			Flight::redirect('/', 302);
 			return;
 		}
 
@@ -39,7 +39,7 @@ class AuthController
 	{
 		if (!Csrf::verifier($this->champ('csrf'))) {
 			$_SESSION['flash'] = 'Action refusée.';
-			Flight::redirect('/');
+			Flight::redirect('/', 302);
 			return;
 		}
 
@@ -58,7 +58,7 @@ class AuthController
 		session_destroy();
 		session_start();
 		$_SESSION['flash'] = 'Vous êtes déconnecté.';
-		Flight::redirect('/connexion');
+		Flight::redirect('/connexion', 302);
 	}
 
 	public function showLogin(): void
@@ -117,7 +117,7 @@ class AuthController
 				$_SESSION['flash'] = 'Bienvenue, ' . $utilisateur['nom'] . '.';
 				$urlRetour = $_SESSION['url_retour'] ?? null;
 				unset($_SESSION['url_retour']);
-				Flight::redirect(is_string($urlRetour) && Redirection::estInterne($urlRetour) ? $urlRetour : '/');
+				Flight::redirect(is_string($urlRetour) && Redirection::estInterne($urlRetour) ? $urlRetour : '/', 302);
 				return;
 			}
 		}
@@ -207,7 +207,7 @@ class AuthController
 		}
 
 		$_SESSION['flash'] = 'Votre inscription est enregistrée. Vous pourrez vous connecter prochainement.';
-		Flight::redirect('/connexion');
+		Flight::redirect('/connexion', 302);
 	}
 
 	private function champ(string $nom): string
