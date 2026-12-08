@@ -14,14 +14,13 @@ Cette version utilise des noms français pour les tables, les colonnes et les st
 - `journaux_audit` : historique des actions (table avancée)
 
 ## Création ou réinitialisation
-Depuis le dossier contenant les fichiers :
+Depuis la racine du projet, exécuter :
 ```bash
-sqlite3 ilook.sqlite < schema.sql
-sqlite3 ilook.sqlite < seed.sql
+php app/database/migrate.php --fresh --seed
 ```
-Pour recréer une base vide, supprimer `ilook.sqlite` avant ces commandes.
-
-
+`--fresh` supprime puis recrée la base ; `--seed` ajoute les données de démonstration.
+Le fichier `ilook.sqlite` n'est pas versionné : chaque membre du binôme le crée avec cette commande.
+**Attention :** `--fresh` efface les données saisies à la main.
 
 ## Statuts
 - Devis : `en_attente`, `brouillon`, `envoye`, `accepte`, `refuse`, `expire`.
