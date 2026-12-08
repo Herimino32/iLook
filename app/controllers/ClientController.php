@@ -73,7 +73,12 @@ class ClientController
         if ($id <= 0) {
             Flight::response()->status(404);
     
-            Flight::render('errors/404');
+            Flight::render('errors/404', [
+    'titre' => 'Client introuvable',
+    'message' => 'Le client recherché n’existe pas ou a été supprimé.',
+    'urlRetour' => '/clients',
+    'texteRetour' => 'Retour à la liste des clients'
+]);
             return;
         }
     
@@ -82,7 +87,12 @@ class ClientController
         if ($client === false) {
             Flight::response()->status(404);
     
-            Flight::render('errors/404');
+            Flight::render('errors/404', [
+    'titre' => 'Client introuvable',
+    'message' => 'Le client recherché n’existe pas ou a été supprimé.',
+    'urlRetour' => '/clients',
+    'texteRetour' => 'Retour à la liste des clients'
+]);
             return;
         }
 
@@ -201,7 +211,12 @@ public function edit(string $id): void
 
     if (!$client) {
         Flight::response()->status(404);
-        Flight::render('errors/404');
+        Flight::render('errors/404', [
+    'titre' => 'Client introuvable',
+    'message' => 'Le client recherché n’existe pas ou a été supprimé.',
+    'urlRetour' => '/clients',
+    'texteRetour' => 'Retour à la liste des clients'
+]);
         return;
     }
 
@@ -218,7 +233,12 @@ public function update(string $id): void
 
     if (!$client) {
         Flight::response()->status(404);
-        Flight::render('errors/404');
+        Flight::render('errors/404', [
+    'titre' => 'Client introuvable',
+    'message' => 'Le client recherché n’existe pas ou a été supprimé.',
+    'urlRetour' => '/clients',
+    'texteRetour' => 'Retour à la liste des clients'
+]);
         return;
     }
 
@@ -301,7 +321,12 @@ public function destroy(string $id): void
 
     if (!$client) {
         Flight::response()->status(404);
-        Flight::render('errors/404');
+        Flight::render('errors/404', [
+    'titre' => 'Client introuvable',
+    'message' => 'Le client recherché n’existe pas ou a été supprimé.',
+    'urlRetour' => '/clients',
+    'texteRetour' => 'Retour à la liste des clients'
+]);
         return;
     }
 
