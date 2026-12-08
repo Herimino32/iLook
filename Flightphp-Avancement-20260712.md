@@ -151,12 +151,12 @@ la conception de la base est tres difficile car on doit predire tous les cas ree
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Liste | [ ok] | 12/07/2026|ETU004359|
-| Pagination | [ ] | … | … |
+| Pagination | [ ok] |12/08/2026 |ETU004359 |
 | Détail | [ok ] |12/07/2026 |ETU004359|
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Page 404 pour un identifiant inexistant | [ok ] |12/8/2026 | ETU004359 |
 | Formulaire de création avec validation côté serveur | [ok ] |12/07/2026 |ETU004359|
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Modification | [ ok] |12/08/2026 | ETU004359 |
+| Suppression avec confirmation | [ok ] |12/8/2026 |ETU004359|
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -175,8 +175,13 @@ la conception de la base est tres difficile car on doit predire tous les cas ree
 | Contrôle des droits sur chaque route | [ ] | … | … |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
-
-…
+- Organisation du code : architecture MVC pour séparer les responsabilités :
+  - Client.php : gestion des données et requêtes SQL.
+  - ClientController.php : traitement des requêtes et logique métier.
+  - views/clients/ : affichage des pages.
+- Gestion des erreurs : affichage d'une page 404 lorsqu'un client n'existe pas et utilisation de requêtes préparées PDO pour sécuriser les accès à la base de données.
+- Validation : contrôles côté navigateur (HTML5 et JavaScript) et côté serveur (PHP) pour vérifier les champs obligatoires, l'adresse e-mail, la date de naissance et les coordonnées.
+- Suppression logique : utilisation de deleted_at pour désactiver un client sans supprimer définitivement ses données.
 
 ---
 

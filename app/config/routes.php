@@ -20,6 +20,9 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/@id:[0-9]+', [ClientController::class, 'show']);
 		$router->get('/create', [ClientController::class, 'create']);
         $router->post('/', [ClientController::class, 'store']);
+		$router->get('/@id:[0-9]+/edit', [ClientController::class, 'edit']);
+		$router->post('/@id:[0-9]+/update', [ClientController::class, 'update']);
+		$router->post('/@id:[0-9]+/delete', [ClientController::class, 'destroy']);
 	});
 	$router->get('/', function () use ($app) {
 		$app->render('welcome', ['message' => 'Niova !You are gonna do great things!']);
