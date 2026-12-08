@@ -190,4 +190,5 @@ public function delete(int $id): void
     $stmt = $this->db->prepare($sql);
     $stmt->execute(['id' => $id]);
 }
+
 }

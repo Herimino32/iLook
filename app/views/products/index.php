@@ -91,6 +91,12 @@ $estGestionnaire = isset($_SESSION['utilisateur']['role'])
                                 >
                                     Détails
                                 </a>
+                                <?php if (($_SESSION['utilisateur']['role'] ?? '') === 'gestionnaire'): ?>
+    <a href="/products/<?= (int) $produit['id'] ?>/edit"
+       class="btn btn-warning">
+        Modifier le produit
+    </a>
+<?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

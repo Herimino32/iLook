@@ -53,7 +53,14 @@ $router->group('', function (Router $router) use ($app) {
 
 
 
-		// Écriture réservée au gestionnaire (à ajouter ensuite)
+		
+		$router->group('', function (Router $router) {
+        $router->get('/create', [ProductController::class, 'create']);
+        $router->post('/', [ProductController::class, 'store']);
+
+        $router->get('/@id:[0-9]+/edit', [ProductController::class, 'edit']);
+        $router->post('/@id:[0-9]+/update', [ProductController::class, 'update']);
+    }, [new AuthMiddleware(['gestionnaire'])]);
 
 	});
 	$router->get('/', function () use ($app) {
