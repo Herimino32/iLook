@@ -178,15 +178,15 @@ la conception de la base est tres difficile car on doit predire tous les cas ree
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [ok] | 08/12/2026 | 4362 |
+| Connexion avec mot de passe haché | [ok] | 08/12/2026 | 4362 |
+| Déconnexion | [ok] | 08/12/2026 | 4362 |
+| Protection des pages selon le rôle | [ok] | 08/12/2026 | 4362 |
+| Contrôle des droits sur chaque route | [ok] | 08/12/2026 | 4362 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Test prévu : connecté comme client, remplacer l’identifiant de sa fiche par celui d’un autre client. Le serveur doit répondre 403 ; ce test HTTP reste à exécuter, donc son résultat n’est pas encore vérifié.
 
 ---
 
