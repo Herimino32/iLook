@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>iLook – Tableau de bord KPI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css"></head>
+<body><svg width="0" height="0" style="position:absolute"><symbol id="gl" viewBox="0 0 100 40" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="10" width="34" height="22" rx="9"/><rect x="60" y="10" width="34" height="22" rx="9"/><path d="M40 18q10-6 20 0M6 16L0 12M94 16l6-4"/></symbol></svg>
+<div class="nav-hint"><a href="index.html">← Index des maquettes</a> · Tableau de bord KPI · rôle : Admin seul</div>
+<section class="scr"><div class="hd"><span class="logo" aria-label="iLook">i<svg class="lg" aria-hidden="true"><use href="#gl"/></svg>k</span><nav><a class="on">Tableau de bord</a><a>Administration</a><a>Catalogue</a><a>Journal</a></nav><span class="chip"><b>Administrateur</b></span></div>
+<div class="bd"><div class="ttl"><div><h2>Tableau de bord</h2><p>Indicateurs d’activité · réservé à l’administrateur</p></div><div class="chips" style="margin:0"><span>7 j</span><span class="on">30 j</span><span>Année</span></div></div>
+<div class="g g4" style="margin-bottom:16px">
+<div class="card kpi"><span class="lab">Chiffre d’affaires</span><div class="v">12 480 000</div><div class="d">Ar · +8 % vs période préc.</div></div>
+<div class="card kpi"><span class="lab">Commandes</span><div class="v">17</div><div class="d">confirmées ou terminées</div></div>
+<div class="card kpi"><span class="lab">Devis en attente</span><div class="v">5</div><div class="mu" style="font-size:12px">à traiter</div></div>
+<div class="card kpi"><span class="lab">Conversion devis → commande</span><div class="v">62 %</div><div class="mu" style="font-size:12px">13 sur 21 devis</div></div></div>
+<div class="g g2" style="grid-template-columns:1.5fr 1fr">
+<div class="card"><span class="lab">Chiffre d’affaires dans le temps</span><svg viewBox="0 0 400 150" width="100%" role="img" aria-label="Courbe du chiffre d’affaires"><g stroke="var(--gl)"><path d="M0 30H400M0 75H400M0 120H400"/></g><polyline fill="none" stroke="var(--gd)" stroke-width="2.5" points="0,110 60,95 120,100 180,70 240,78 300,45 360,30 400,22"/><polygon fill="var(--gd)" opacity=".12" points="0,110 60,95 120,100 180,70 240,78 300,45 360,30 400,22 400,150 0,150"/></svg></div>
+<div class="card"><span class="lab">Ventes par marque</span>
+<div class="tot"><span>Ray-Lume</span><span class="mu">4,2 M</span></div><div class="bar" style="width:100%"></div>
+<div class="tot"><span>Aurore</span><span class="mu">3,1 M</span></div><div class="bar" style="width:74%"></div>
+<div class="tot"><span>Cedre</span><span class="mu">2,3 M</span></div><div class="bar" style="width:55%"></div>
+<div class="tot"><span>Nova</span><span class="mu">1,4 M</span></div><div class="bar" style="width:33%"></div></div></div>
+<div class="g g4" style="margin-top:16px"><div class="card kpi"><span class="lab">Comptes actifs</span><div class="v">134</div></div><div class="card kpi"><span class="lab">Clients</span><div class="v">126</div></div><div class="card kpi"><span class="lab">Gestionnaires</span><div class="v">2</div></div><div class="card kpi"><span class="lab">Administrateurs</span><div class="v">1</div></div></div></div>
+<div class="note">Seul l’administrateur voit cet écran. Un gestionnaire qui ouvre <b>/tableau-de-bord</b> reçoit une réponse 403 « Accès réservé », vérifiée côté serveur.</div></section>
+</body></html>
