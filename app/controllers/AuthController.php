@@ -3,11 +3,13 @@ namespace app\controllers;
 
 use app\models\UtilisateurModel;
 use app\utils\Csrf;
+use app\utils\Redirection;
 use Flight;
 use PDOException;
 
 class AuthController
 {
+	private const HASH_FACTICE = '$2y$10$GX1McLBYh/1RentnMCFW/uwORgH4dpsS01RlwkzsQovCpfSX6tHqC';
 	private const MDP_MIN = 8;
 	private const MDP_MAX = 72;
 
@@ -29,6 +31,75 @@ class AuthController
 			'titre' => 'Inscription',
 			'ancien' => ['prenom' => '', 'nom_famille' => '', 'email' => ''],
 			'erreurs' => [],
+			'csrf' => Csrf::token(),
+		]);
+	}
+
+	public function showLogin(): void
+	{
+		if (isset($_SESSION['utilisateur'])) {
+			Flight::redirect('/');
+			return;
+		}
+
+		$this->afficher('auth/connexion', [
+			'titre' => 'Connexion',
+			'ancien' => ['email' => ''],
+			'erreurs' => [],
+			'csrf' => Csrf::token(),
+		]);
+	}
+
+	public function login(): void
+	{
+		if (isset($_SESSION['utilisateur'])) {
+			Flight::redirect('/');
+			return;
+		}
+
+		$ancien = ['email' => mb_strtolower(trim($this->champ('email')), 'UTF-8')];
+		$motDePasse = $this->champ('mot_de_passe');
+		$erreurs = [];
+
+		if (!Csrf::verifier($this->champ('csrf'))) {
+			$erreurs['csrf'] = 'Session expirée. Veuillez réessayer.';
+		} elseif ($ancien['email'] === '' || $motDePasse === '') {
+			$erreurs['identifiants'] = 'E-mail ou mot de passe incorrect.';
+		} else {
+			$utilisateur = $this->utilisateurModel->trouverParEmail($ancien['email']);
+			$hash = $utilisateur === false ? self::HASH_FACTICE : $utilisateur['mot_de_passe_hash'];
+			$motDePasseValide = password_verify($motDePasse, $hash);
+
+			if ($utilisateur === false || !$motDePasseValide) {
+				$erreurs['identifiants'] = 'E-mail ou mot de passe incorrect.';
+			} else {
+				session_regenerate_id(true);
+				$_SESSION['utilisateur'] = [
+					'id' => (int) $utilisateur['id'],
+					'nom' => $utilisateur['nom'],
+					'email' => $utilisateur['email'],
+					'role' => $utilisateur['role'],
+				];
+
+				if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
+					$this->utilisateurModel->mettreAJourHash(
+						(int) $utilisateur['id'],
+						password_hash($motDePasse, PASSWORD_DEFAULT)
+					);
+				}
+
+				$_SESSION['flash'] = 'Bienvenue, ' . $utilisateur['nom'] . '.';
+				$urlRetour = $_SESSION['url_retour'] ?? null;
+				unset($_SESSION['url_retour']);
+				Flight::redirect(is_string($urlRetour) && Redirection::estInterne($urlRetour) ? $urlRetour : '/');
+				return;
+			}
+		}
+
+		$this->afficher('auth/connexion', [
+			'titre' => 'Connexion',
+			'ancien' => $ancien,
+			'erreurs' => $erreurs,
 			'csrf' => Csrf::token(),
 		]);
 	}
@@ -110,8 +181,7 @@ class AuthController
 		}
 
 		$_SESSION['flash'] = 'Votre inscription est enregistrée. Vous pourrez vous connecter prochainement.';
-		// TODO : remplacer par /connexion.
-		Flight::redirect('/inscription');
+		Flight::redirect('/connexion');
 	}
 
 	private function champ(string $nom): string

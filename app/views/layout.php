@@ -8,6 +8,8 @@
 <body>
 	<header>
 		<a href="/">Accueil</a>
+		<a href="/connexion">Connexion</a>
+		<a href="/inscription">Inscription</a>
 	</header>
 	<?php if (isset($_SESSION['flash'])): ?>
 		<p role="status"><?= htmlspecialchars((string) $_SESSION['flash'], ENT_QUOTES, 'UTF-8') ?></p>

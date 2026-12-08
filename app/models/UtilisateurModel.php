@@ -18,6 +18,34 @@ class UtilisateurModel
 		return $requete->fetchColumn() !== false;
 	}
 
+	public function trouverParEmail(string $email): array|false
+	{
+		$requete = $this->db->prepare(
+			'SELECT id, nom, email, mot_de_passe_hash, role FROM utilisateurs WHERE email = :email LIMIT 1'
+		);
+		$requete->execute(['email' => $email]);
+
+		$utilisateur = $requete->fetch(PDO::FETCH_ASSOC);
+		return $utilisateur === false ? false : $utilisateur;
+	}
+
+	public function trouverParId(int $id): array|false
+	{
+		$requete = $this->db->prepare(
+			'SELECT id, nom, email, role FROM utilisateurs WHERE id = :id LIMIT 1'
+		);
+		$requete->execute(['id' => $id]);
+
+		$utilisateur = $requete->fetch(PDO::FETCH_ASSOC);
+		return $utilisateur === false ? false : $utilisateur;
+	}
+
+	public function mettreAJourHash(int $id, string $hash): void
+	{
+		$requete = $this->db->prepare('UPDATE utilisateurs SET mot_de_passe_hash = :hash WHERE id = :id');
+		$requete->execute(['hash' => $hash, 'id' => $id]);
+	}
+
 	public function inscrireClient(string $prenom, string $nomFamille, string $email, string $hash): int
 	{
 		$this->db->beginTransaction();

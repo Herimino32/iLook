@@ -24,6 +24,8 @@ $router->group('', function (Router $router) use ($app) {
 	});
 	$router->get('/inscription', [AuthController::class, 'showRegister']);
 	$router->post('/inscription', [AuthController::class, 'register']);
+	$router->get('/connexion', [AuthController::class, 'showLogin']);
+	$router->post('/connexion', [AuthController::class, 'login']);
 	$router->get('/', function () use ($app) {
 		$app->render('welcome', ['message' => 'Niova !You are gonna do great things!']);
 	});
