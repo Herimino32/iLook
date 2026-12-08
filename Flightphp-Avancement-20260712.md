@@ -160,11 +160,11 @@ la conception de la base est tres difficile car on doit predire tous les cas ree
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
+| Liste | [ ok] | 12/07/2026|ETU004359|
 | Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
+| Détail | [ok ] |12/07/2026 |ETU004359|
 | Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Formulaire de création avec validation côté serveur | [ok ] |12/07/2026 |ETU004359|
 | Modification | [ ] | … | … |
 | Suppression avec confirmation | [ ] | … | … |
 
