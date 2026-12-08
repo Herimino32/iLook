@@ -35,6 +35,32 @@ class AuthController
 		]);
 	}
 
+	public function logout(): void
+	{
+		if (!Csrf::verifier($this->champ('csrf'))) {
+			$_SESSION['flash'] = 'Action refusée.';
+			Flight::redirect('/');
+			return;
+		}
+
+		$_SESSION = [];
+		$parametresCookie = session_get_cookie_params();
+		if (ini_get('session.use_cookies')) {
+			setcookie(session_name(), '', [
+				'expires' => time() - 42000,
+				'path' => $parametresCookie['path'],
+				'domain' => $parametresCookie['domain'],
+				'secure' => $parametresCookie['secure'],
+				'httponly' => $parametresCookie['httponly'],
+				'samesite' => $parametresCookie['samesite'] ?? 'Lax',
+			]);
+		}
+		session_destroy();
+		session_start();
+		$_SESSION['flash'] = 'Vous êtes déconnecté.';
+		Flight::redirect('/connexion');
+	}
+
 	public function showLogin(): void
 	{
 		if (isset($_SESSION['utilisateur'])) {
