@@ -1,0 +1,118 @@
+<h1>Modifier un client</h1>
+
+<?php if (!empty($erreurs)): ?>
+    <div class="alert alert-danger">
+        <strong>Veuillez corriger les erreurs :</strong>
+
+        <ul>
+            <?php foreach ($erreurs as $erreur): ?>
+                <li><?= htmlspecialchars($erreur) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>
+
+<form action="/clients/<?= (int) $client['id'] ?>/update"
+      method="POST"
+      id="form-client">
+
+    <div>
+        <label for="prenom">Prénom *</label>
+        <input
+            type="text"
+            id="prenom"
+            name="prenom"
+            required
+            value="<?= htmlspecialchars($client['prenom']) ?>"
+        >
+    </div>
+
+    <div>
+        <label for="nom_famille">Nom *</label>
+        <input
+            type="text"
+            id="nom_famille"
+            name="nom_famille"
+            required
+            value="<?= htmlspecialchars($client['nom_famille']) ?>"
+        >
+    </div>
+
+    <div>
+        <label for="telephone">Téléphone</label>
+        <input
+            type="tel"
+            id="telephone"
+            name="telephone"
+            value="<?= htmlspecialchars($client['telephone'] ?? '') ?>"
+        >
+    </div>
+
+    <div>
+        <label for="email">Email</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            value="<?= htmlspecialchars($client['email'] ?? '') ?>"
+        >
+    </div>
+
+    <div>
+        <label for="adresse">Adresse</label>
+        <textarea name="adresse" id="adresse"><?= htmlspecialchars($client['adresse'] ?? '') ?></textarea>
+    </div>
+
+    <div>
+        <label for="date_naissance">Date de naissance</label>
+        <input
+            type="date"
+            id="date_naissance"
+            name="date_naissance"
+            max="<?= date('Y-m-d') ?>"
+            value="<?= htmlspecialchars($client['date_naissance'] ?? '') ?>"
+        >
+    </div>
+
+    <div>
+        <label for="notes">Notes</label>
+        <textarea name="notes" id="notes"><?= htmlspecialchars($client['notes'] ?? '') ?></textarea>
+    </div>
+
+    <button type="submit">Enregistrer les modifications</button>
+
+    <a href="/clients/<?= (int) $client['id'] ?>">Annuler</a>
+
+</form>
+
+<script>
+    const formulaire = document.getElementById('form-client');
+    const telephone = document.getElementById('telephone');
+    const email = document.getElementById('email');
+
+    function verifierContact() {
+        const contactManquant =
+            telephone.value.trim() === '' &&
+            email.value.trim() === '';
+
+        telephone.setCustomValidity(
+            contactManquant ? 'Renseignez un téléphone ou un email.' : ''
+        );
+
+        email.setCustomValidity(
+            contactManquant ? 'Renseignez un téléphone ou un email.' : ''
+        );
+    }
+
+    telephone.addEventListener('input', verifierContact);
+    email.addEventListener('input', verifierContact);
+
+    formulaire.addEventListener('submit', function(event) {
+        verifierContact();
+
+        if (!formulaire.checkValidity()) {
+            event.preventDefault();
+            formulaire.reportValidity();
+        }
+    });
+</script>
