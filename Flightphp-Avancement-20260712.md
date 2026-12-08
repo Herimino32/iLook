@@ -187,13 +187,16 @@ la conception de la base est tres difficile car on doit predire tous les cas ree
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [ ok] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [ ok] Messages de succès et d'erreur présents
+- [ ok] État « liste vide » présent
+- [ ok] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** 
+ - Couleurs : thème clair premium, fond ivoire, texte noir encre, accent or (#9c7a3c), en-tête noir avec le logo or. Les statuts ont leurs couleurs : ambre pour en attente, bleu pour envoyé ou confirmé, vert pour accepté ou terminé, rouge pour refusé ou annulé.
 
+ - Polices : Cormorant Garamond (serif élégant) pour le logo, les titres, les prix et les totaux. Inter (sans-serif lisible) pour les tableaux, formulaires et textes courants.
+ - Composants : cartes blanches à fin liseré et coins arrondis, boutons noir, or ou contour, badges de statut en pilule, tableaux aérés avec montants alignés à droite en Ariary, champs d’au moins 44 px de haut. Le menu change selon le rôle, et le tableau de bord KPI est réservé à l’administrateur.
 ---
 
 ## Étape 9 : Jalon de fin de séance
@@ -221,8 +224,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 | Hasiman |
+| Membre 2 | |
 
 ---
 
