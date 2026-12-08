@@ -44,12 +44,18 @@ $router->group('', function (Router $router) use ($app) {
 	});
 	$router->group('/products', function (Router $router) {
 
-    // Lecture publique : visiteurs et utilisateurs connectés
-    $router->get('/', [ProductController::class, 'index']);
+		// Lecture publique : visiteurs et utilisateurs connectés
+		$router->get('/', [ProductController::class, 'index']);
 
-    // Écriture réservée au gestionnaire (à ajouter ensuite)
 
-});
+		// Détail public
+		$router->get('/@id:[0-9]+', [ProductController::class, 'show']);
+
+
+
+		// Écriture réservée au gestionnaire (à ajouter ensuite)
+
+	});
 	$router->get('/', function () use ($app) {
 		$app->render('welcome', ['message' => 'Niova !You are gonna do great things!']);
 	});
