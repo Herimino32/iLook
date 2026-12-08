@@ -213,10 +213,10 @@ Test prévu : connecté comme client, remplacer l’identifiant de sa fiche par 
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [ok ] Dépôt Git propre, avec un historique de commits lisible
+- [ok] `README` expliquant comment installer et lancer le projet
+- [ok] Base SQLite créée par script
+- [ok] Liste des clients affichée depuis la base (vue vérifiée en CLI)
 
 **Adresse du dernier commit : …**
 
@@ -224,12 +224,19 @@ Test prévu : connecté comme client, remplacer l’identifiant de sa fiche par 
 
 ## Journal de séance
 
+
+
 Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
-
+| [07/12] | [2 h] | Choix du contexte (optique) et du nom du projet (iLook). Dépôt Git partagé créé, `.gitignore` et règles de travail (branches, commits) écrits. |  | Choisir un contexte concret : c'était le plus difficile. |
+| [07/12] | [30 min] | Installation de PHP, Composer et `pdo_sqlite`. FlightPHP installé, première route « Hello » qui répond, rôle des dossiers compris. |  | Le dossier `vendor` ne marchait pas : on avait oublié `composer install`. |
+| [07/12] | [1 h] | Lecture du cahier ITUniversity et adaptation au contexte de l'optique (devis, ordonnances, QR code). Rôles et tableau des droits définis. Début de la note de recherche. | Terminer les réponses aux pistes de recherche, avec leurs sources. | Adapter un cadre général à un métier précis. |
+| [07/12] | [2 h] | Modèle de données : entités, clés et contraintes, MCD, `schema.sql`, `seed.sql`, base SQLite créée, connexion PDO. | Construire la première entité (clients). | Prévoir tous les cas réels et la façon dont la base évoluera sans casser les anciennes données. |
+| [07/12] | [2 h] | Première entité clients : `ClientController`, modèle `Client`, vues liste, détail et création. Fusion de la branche `feature-client`. **[à confirmer : validation, pagination]** | Modification, suppression avec confirmation, page 404 pour un identifiant inexistant **[à ajuster]**. | **[à compléter ou « aucun »]** |
+| [08/12] | [25 min] | Environnement de base de données finalisé : script `migrate.php` (`--fresh`, `--seed`), `PRAGMA foreign_keys`, session sécurisée, mode d'erreur PDO, `app/log/.gitkeep`, `composer.lock` versionné. Le fichier `ilook.sqlite` n'est plus suivi par Git. README de la base mis à jour. | Commencer l'authentification. | Risque de conflits sur le fichier `.sqlite` versionné : réglé en le retirant de Git et en recréant la base avec le script. |
+| [08/12] | [1 h] | Authentification, étape 7 : **[à confirmer : inscription, connexion, déconnexion, middleware des rôles, droits par route]** | Les modules non terminés, puis le test de sécurité (script `docs/tests/auth_securite.sh`). | **[à compléter ou « aucun »]** |
 ---
 
 ## Répartition globale du travail
@@ -237,16 +244,16 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 | Hasiman |
-| Membre 2 | |
+| Membre 2 | Herimino32!|
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Le binôme a réalisé le CRUD des clients, les maquettes et l'authentification avec rôles. La migration SQLite et le rendu CLI de la liste des clients ont été vérifiés.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** La conception du schéma et l'intégration des routes protégées ont demandé plusieurs ajustements. Les tests HTTP restent à faire, car le serveur local n'a pas pu écouter sur le port 8000.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Une route associe une méthode HTTP à un contrôleur ; un middleware contrôle l'accès selon la session et le rôle. Les formulaires transmettent des données, protégées par CSRF pour certaines actions POST, et PDO utilise des requêtes préparées pour accéder à SQLite.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Valider les droits de chaque rôle et la gestion des clients de comptoir ayant déjà un e-mail. Compléter les protections CSRF des actions de modification/suppression et discuter de la limitation des tentatives de connexion et de l'expiration des sessions.
