@@ -5,11 +5,28 @@ use app\utils\Acces;
 use app\utils\Csrf;
 use Flight;
 use DateTimeImmutable;
+use app\helpers\SearchHelper;
 require_once __DIR__ . '/../models/Client.php';
+
 
 class ClientController
 {
     private Client $clientModel;
+    private array $configurationRecherche = [
+    'tri' => [
+        'prenom' => 'prenom',
+        'nom' => 'nom_famille',
+        'email' => 'email',
+        'date' => 'date_creation'
+    ],
+
+    'tri_defaut' => 'date',
+
+    'filtres' => [
+        'date_debut' => 'date',
+        'date_fin' => 'date'
+    ]
+];
 
     public function __construct()
     {
@@ -20,49 +37,51 @@ class ClientController
      * Liste des clients
      */
     public function index(): void
-    {
-        $parPage = 10;
-    
-        // Récupérer le numéro de page depuis l'URL
-        $page = filter_var(
-            $_GET['page'] ?? 1,
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1]]
-        );
-    
-        if ($page === false) {
-            $page = 1;
-        }
-    
-        // Nombre total de clients
-        $totalClients = $this->clientModel->countAll();
-    
-        // Nombre total de pages
-        $totalPages = (int) ceil($totalClients / $parPage);
-    
-        // Éviter de demander une page inexistante
-        $totalPages = max(1, $totalPages);
-    
-        if ($page > $totalPages) {
-            $page = $totalPages;
-        }
-    
-        // Calcul du décalage
-        $decalage = ($page - 1) * $parPage;
-    
-        // Récupérer les clients de la page
-        $clients = $this->clientModel->getPaginated(
-            $parPage,
-            $decalage
-        );
-    
-        Flight::render('clients/index', [
-            'clients' => $clients,
-            'page' => $page,
-            'totalPages' => $totalPages,
-            'totalClients' => $totalClients
-        ]);
-    }
+{
+    $params = SearchHelper::getParams(
+        $_GET,
+        $this->configurationRecherche
+    );
+
+    $page = filter_var(
+        $_GET['page'] ?? 1,
+        FILTER_VALIDATE_INT
+    );
+
+    $page = ($page !== false && $page > 0) ? $page : 1;
+
+    $limite = 10;
+    $total = $this->clientModel->countFiltered($params);
+
+    $nombrePages = (int) ceil($total / $limite);
+      $page = $nombrePages > 0
+        ? min($page, $nombrePages)
+        : 1;
+
+    $offset = ($page - 1) * $limite;
+
+    $clients = $this->clientModel->getFiltered(
+        $params,
+        $limite,
+        $offset
+    );
+
+    $urlPagination = SearchHelper::buildUrl('/clients', [
+        'recherche' => $params['recherche'],
+        'tri' => $params['tri'],
+        'ordre' => strtolower($params['ordre']),
+        ...$params['filtres']
+    ]);
+
+    Flight::render('clients/index', [
+        'clients' => $clients,
+        'page' => $page,
+        'totalPages' => $nombrePages,
+        'totalClients' => $total,
+        'params' => $params,
+        'urlPagination' => $urlPagination
+    ]);
+}
     /**
      * Détail d'un client
      */

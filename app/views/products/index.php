@@ -13,6 +13,27 @@ $estGestionnaire = isset($_SESSION['utilisateur']['role'])
                 Consultez les produits disponibles dans notre catalogue.
             </p>
         </div>
+        <?php
+$urlBase = '/clients';
+$placeholder = 'Nom, prénom, téléphone ou email...';
+
+require __DIR__ . '/../components/search.php';
+?>
+<?php
+
+$configurationFiltres = [
+    'date_debut' => [
+        'libelle' => 'Date de début',
+        'type' => 'date'
+    ],
+    'date_fin' => [
+        'libelle' => 'Date de fin',
+        'type' => 'date'
+    ]
+];
+
+require __DIR__ . '/../components/filter.php';
+?>
 
         <?php if ($estGestionnaire): ?>
             <a href="/products/create" class="btn btn-primary">

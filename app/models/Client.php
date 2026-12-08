@@ -191,4 +191,96 @@ public function delete(int $id): void
     $stmt->execute(['id' => $id]);
 }
 
+public function getFiltered(
+    array $params,
+    int $limit,
+    int $offset
+): array {
+    $colonnesAutorisees = [
+        'prenom' => 'prenom',
+        'nom' => 'nom_famille',
+        'email' => 'email',
+        'date' => 'date_creation'
+    ];
+
+    $tri = $colonnesAutorisees[$params['tri'] ?? 'date']
+        ?? 'date_creation';
+
+    $ordre = ($params['ordre'] ?? 'DESC') === 'ASC'
+        ? 'ASC'
+        : 'DESC';
+
+    [$conditions, $donnees] = $this->construireConditions($params);
+
+    $sql = "
+        SELECT id, prenom, nom_famille, telephone, email, date_creation
+        FROM clients
+        WHERE " . implode(' AND ', $conditions) . "
+        ORDER BY $tri $ordre
+        LIMIT :limit OFFSET :offset
+    ";
+
+    $stmt = $this->db->prepare($sql);
+
+    foreach ($donnees as $nom => $valeur) {
+        $stmt->bindValue(":$nom", $valeur);
+    }
+
+    $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
+public function countFiltered(array $params): int
+{
+    [$conditions, $donnees] = $this->construireConditions($params);
+
+    $sql = "
+        SELECT COUNT(*)
+        FROM clients
+        WHERE " . implode(' AND ', $conditions);
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute($donnees);
+
+    return (int) $stmt->fetchColumn();
+}
+
+
+private function construireConditions(array $params): array
+{
+    $conditions = ['deleted_at IS NULL'];
+    $donnees = [];
+
+    // Recherche textuelle
+    if (!empty($params['recherche'])) {
+        $conditions[] = "(
+            prenom LIKE :recherche
+            OR nom_famille LIKE :recherche
+            OR telephone LIKE :recherche
+            OR email LIKE :recherche
+        )";
+
+        $donnees['recherche'] = '%' . $params['recherche'] . '%';
+    }
+
+    // Filtre par date de début
+    if (!empty($params['filtres']['date_debut'])) {
+        $conditions[] = 'date_creation >= :date_debut';
+        $donnees['date_debut'] = $params['filtres']['date_debut'];
+    }
+
+    // Filtre par date de fin
+    if (!empty($params['filtres']['date_fin'])) {
+        $conditions[] = 'date_creation <= :date_fin';
+        $donnees['date_fin'] = $params['filtres']['date_fin'];
+    }
+
+    return [$conditions, $donnees];
+}
+
 }

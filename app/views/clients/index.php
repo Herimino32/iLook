@@ -1,23 +1,47 @@
+<?php use app\helpers\SearchHelper; ?>
 
 <h1>Liste des clients</h1>
 
-<?php if (empty($clients)): ?>
+<?php if (empty($clients)): 
+
+    ?>
 
     <p>Aucun client enregistré.</p>
 
 <?php else: ?>
 
     <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Prénom</th>
-                <th>Nom</th>
-                <th>Téléphone</th>
-                <th>Email</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+       
+<thead>
+    <tr>
+        <th>ID</th>
+
+        <th>
+            <?php
+            $libelle = 'Prénom';
+            $cleTri = 'prenom';
+            $urlBase = '/clients';
+
+            require __DIR__ . '/../components/sortable-column.php';
+            ?>
+        </th>
+
+        <th>
+            <?php
+            $libelle = 'Nom';
+            $cleTri = 'nom';
+            $urlBase = '/clients';
+
+            require __DIR__ . '/../components/sortable-column.php';
+            ?>
+        </th>
+
+        <th>Téléphone</th>
+        <th>Email</th>
+        <th>Actions</th>
+    </tr>
+</thead>
+
 
         <tbody>
             <?php foreach ($clients as $client): ?>
@@ -49,41 +73,49 @@
             <?php endforeach; ?>
         </tbody>
     </table>
-    <?php if ($totalClients > 0): ?>
 
-<div class="pagination">
+<?php if ($totalPages > 0): ?>
 
-    <?php if ($page > 1): ?>
-        <a href="/clients?page=<?= $page - 1 ?>">
-            &laquo; Précédent
-        </a>
-    <?php endif; ?>
+    <div class="pagination">
 
-    <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-
-        <?php if ($i === $page): ?>
-            <strong><?= $i ?></strong>
-        <?php else: ?>
-            <a href="/clients?page=<?= $i ?>">
-                <?= $i ?>
+        <?php if ($page > 1): ?>
+            <a href="<?= htmlspecialchars(
+                SearchHelper::buildUrl($urlPagination, ['page' => $page - 1])
+            ) ?>">
+                &laquo; Précédent
             </a>
         <?php endif; ?>
 
-    <?php endfor; ?>
+        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
 
-    <?php if ($page < $totalPages): ?>
-        <a href="/clients?page=<?= $page + 1 ?>">
-            Suivant &raquo;
-        </a>
-    <?php endif; ?>
+            <?php if ($i === $page): ?>
+                <strong><?= $i ?></strong>
+            <?php else: ?>
+                <a href="<?= htmlspecialchars(
+                    SearchHelper::buildUrl($urlPagination, ['page' => $i])
+                ) ?>">
+                    <?= $i ?>
+                </a>
+            <?php endif; ?>
 
-</div>
+        <?php endfor; ?>
 
-<p>
-    Page <?= $page ?> sur <?= $totalPages ?>
-    — <?= $totalClients ?> client(s)
-</p>
+        <?php if ($page < $totalPages): ?>
+            <a href="<?= htmlspecialchars(
+                SearchHelper::buildUrl($urlPagination, ['page' => $page + 1])
+            ) ?>">
+                Suivant &raquo;
+            </a>
+        <?php endif; ?>
+
+    </div>
+
+    <p>
+        Page <?= $page ?> sur <?= $totalPages ?>
+        — <?= $totalClients ?> client(s)
+    </p>
 
 <?php endif; ?>
+
 
 <?php endif; ?>
