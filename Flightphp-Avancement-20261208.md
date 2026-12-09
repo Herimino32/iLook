@@ -240,9 +240,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| Étape 2 | Assistant IA | Mise en place des commandes, lignes et protections d’accès | `php -l` et script CLI sur base temporaire | Relecture du code et ajustements avant validation |
+| Étape 2 | Assistant IA | Verifications  des commandes, lignes et protections d’accès | `php -l` et script CLI sur base temporaire | Relecture du code et ajustements avant validation |
 | Étape 4 | Assistant IA | Correction des formulaires : erreurs locales, conservation des saisies et anti-double-envoi | `php -l` sur les fichiers PHP modifiés, `git diff --check` et rendu CLI des erreurs/saisies des devis et commandes | Erreurs affichées près des champs, valeurs conservées (hors connexion et mots de passe), protection POST compatible CSP ajoutée aux formulaires rendus sans layout ; critères vérifiés et cochés |
-| Étape 5 | Assistant IA | Mise en place de la suppression logique, archive administrateur et suppression définitive contrôlée | `php -l`, `git diff --check` et tests SQLite en mémoire des suppressions, filtres et clés étrangères | Les lignes liées restent protégées ; listes, routes, règles métier et justification documentées |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
