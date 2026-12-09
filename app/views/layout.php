@@ -9,6 +9,9 @@
 	<header>
 		<a href="/">Accueil</a>
 		<?php if (isset($_SESSION['utilisateur']) && is_array($_SESSION['utilisateur'])): ?>
+			<?php if (in_array($_SESSION['utilisateur']['role'] ?? '', ['gestionnaire', 'administrateur'], true)): ?>
+				<a href="/tableau-de-bord">Tableau de bord</a>
+			<?php endif; ?>
 			<a href="/commandes">Commandes</a>
 			<a href="/devis">Devis</a>
 			<span><?= htmlspecialchars((string) ($_SESSION['utilisateur']['nom'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span>

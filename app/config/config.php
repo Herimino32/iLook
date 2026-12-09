@@ -61,6 +61,8 @@ $app->set('csp_nonce', $nonce);
 /**********************************************
  *           User Configuration               *
  **********************************************/
+// Le contrôleur lit ce réglage avec Flight::get('fuseau').
+$app->set('fuseau', 'Indian/Antananarivo');
 return [
 	/**************************************
 	 *         Database Settings          *

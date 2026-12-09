@@ -158,6 +158,8 @@ CREATE INDEX IF NOT EXISTS idx_devis_utilisateur_id ON devis(utilisateur_id);
 CREATE INDEX IF NOT EXISTS idx_lignes_devis_devis_id ON lignes_devis(devis_id);
 CREATE INDEX IF NOT EXISTS idx_commandes_client_id ON commandes(client_id);
 CREATE INDEX IF NOT EXISTS idx_commandes_statut ON commandes(statut);
+-- Accélère les indicateurs qui filtrent les commandes sur une période.
+CREATE INDEX IF NOT EXISTS idx_commandes_date_creation ON commandes(date_creation);
 CREATE INDEX IF NOT EXISTS idx_lignes_commande_commande_id ON lignes_commande(commande_id);
 CREATE INDEX IF NOT EXISTS idx_journaux_audit_utilisateur_id ON journaux_audit(utilisateur_id);
 
