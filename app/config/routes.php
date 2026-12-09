@@ -9,6 +9,7 @@ use app\controllers\AuthController;
 use app\middlewares\AuthMiddleware;
 use app\controllers\ProductController;
 use app\controllers\CommandeController;
+use app\controllers\DevisController;
 /** 
  * @var Router $router 
  * @var Engine $app
@@ -28,11 +29,25 @@ $router->group('', function (Router $router) use ($app) {
 	}, [new AuthMiddleware()]);
 	$router->group('/commandes', function (Router $router) {
 		$router->get('/', [CommandeController::class, 'index']);
-		$router->get('/create', [CommandeController::class, 'create']);
-		$router->post('/', [CommandeController::class, 'store']);
-		$router->post('/@id:[0-9]+/lignes', [CommandeController::class, 'updateLines']);
-		$router->post('/@id:[0-9]+/statut', [CommandeController::class, 'changerStatut']);
 		$router->get('/@id:[0-9]+', [CommandeController::class, 'show']);
+		$router->group('', function (Router $router) {
+			$router->get('/create', [CommandeController::class, 'create']);
+			$router->post('/', [CommandeController::class, 'store']);
+			$router->post('/@id:[0-9]+/lignes', [CommandeController::class, 'updateLines']);
+			$router->post('/@id:[0-9]+/statut', [CommandeController::class, 'changerStatut']);
+		}, [new AuthMiddleware(['gestionnaire'])]);
+	}, [new AuthMiddleware(['client', 'gestionnaire', 'administrateur'])]);
+	$router->group('/devis', function (Router $router) {
+		$router->get('/', [DevisController::class, 'index']);
+		$router->get('/@id:[0-9]+', [DevisController::class, 'show']);
+		$router->group('', function (Router $router) {
+			$router->get('/create', [DevisController::class, 'create']);
+			$router->post('/', [DevisController::class, 'store']);
+			$router->post('/@id:[0-9]+/decision', [DevisController::class, 'decider']);
+		}, [new AuthMiddleware(['client'])]);
+		$router->group('', function (Router $router) {
+			$router->post('/@id:[0-9]+/preparer', [DevisController::class, 'preparer']);
+		}, [new AuthMiddleware(['gestionnaire'])]);
 	}, [new AuthMiddleware(['client', 'gestionnaire', 'administrateur'])]);
 
 	$router->group('/clients', function (Router $router) {

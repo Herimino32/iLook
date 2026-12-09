@@ -13,6 +13,7 @@ foreach ($valeursQuantites as $index => $valeur) {
 		$valeursQuantites[$index] = '';
 	}
 }
+$nombreLignes = max(count($valeursProduits), count($valeursQuantites), 1);
 ?>
 <?php if ($erreurs !== []): ?>
 	<div role="alert"><ul><?php foreach ($erreurs as $erreur): ?><li><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></li><?php endforeach; ?></ul></div>
@@ -33,20 +34,63 @@ foreach ($valeursQuantites as $index => $valeur) {
 				<?php endforeach; ?>
 			</select>
 		<?php endif; ?>
-		<?php for ($i = 0; $i < 4; $i++): ?>
-			<fieldset>
-				<legend>Produit <?= $i + 1 ?></legend>
-				<label for="produit_<?= $i ?>">Produit</label>
-				<select id="produit_<?= $i ?>" name="produit_id[]" <?= $i === 0 ? 'required' : '' ?>>
-					<option value="">Choisir un produit</option>
-					<?php foreach ($produits as $produit): ?>
-						<option value="<?= (int) $produit['id'] ?>" <?= (string) ($valeursProduits[$i] ?? '') === (string) $produit['id'] ? 'selected' : '' ?>><?= htmlspecialchars($produit['nom'] . ' — ' . number_format((int) $produit['prix_vente'], 0, ',', ' ') . ' Ar', ENT_QUOTES, 'UTF-8') ?></option>
-					<?php endforeach; ?>
-				</select>
-				<label for="quantite_<?= $i ?>">Quantité</label>
-				<input id="quantite_<?= $i ?>" type="number" name="quantite[]" min="1" value="<?= htmlspecialchars((string) ($valeursQuantites[$i] ?? ($i === 0 ? '1' : '')), ENT_QUOTES, 'UTF-8') ?>" <?= $i === 0 ? 'required' : '' ?>>
-			</fieldset>
-		<?php endfor; ?>
-		<button type="submit">Créer la commande</button>
+		<table id="lignes-commande">
+			<thead><tr><th>Produit</th><th>Quantité</th><th></th></tr></thead>
+			<tbody>
+			<?php for ($i = 0; $i < $nombreLignes; $i++): ?>
+				<tr>
+					<td>
+						<label for="produit_<?= $i ?>">Produit <?= $i + 1 ?></label>
+						<select id="produit_<?= $i ?>" name="produit_id[]" <?= $i === 0 ? 'required' : '' ?>>
+							<option value="">Choisir un produit</option>
+							<?php foreach ($produits as $produit): ?>
+								<option value="<?= (int) $produit['id'] ?>" <?= (string) ($valeursProduits[$i] ?? '') === (string) $produit['id'] ? 'selected' : '' ?>><?= htmlspecialchars($produit['nom'] . ' — ' . number_format((int) $produit['prix_vente'], 0, ',', ' ') . ' Ar', ENT_QUOTES, 'UTF-8') ?></option>
+							<?php endforeach; ?>
+						</select>
+					</td>
+					<td>
+						<label for="quantite_<?= $i ?>">Quantité</label>
+						<input id="quantite_<?= $i ?>" type="number" name="quantite[]" min="1" value="<?= htmlspecialchars((string) ($valeursQuantites[$i] ?? ($i === 0 ? '1' : '')), ENT_QUOTES, 'UTF-8') ?>" <?= $i === 0 ? 'required' : '' ?>>
+					</td>
+					<td><button type="button" class="supprimer-ligne">Supprimer</button></td>
+				</tr>
+			<?php endfor; ?>
+			</tbody>
+		</table>
+		<button type="button" id="ajouter-ligne">Ajouter une ligne</button>
+		<button type="submit">Enregistrer la commande directe</button>
 	</form>
+	<script nonce="<?= htmlspecialchars((string) Flight::get('csp_nonce'), ENT_QUOTES, 'UTF-8') ?>">
+		(function () {
+			const tbody = document.querySelector('#lignes-commande tbody');
+			const ajouter = document.getElementById('ajouter-ligne');
+			function actualiserLignes() {
+				Array.from(tbody.rows).forEach(function (ligne, index) {
+					const select = ligne.querySelector('select');
+					const quantite = ligne.querySelector('input');
+					select.id = 'produit_' + index;
+					select.labels[0].htmlFor = select.id;
+					select.labels[0].textContent = 'Produit ' + (index + 1);
+					quantite.id = 'quantite_' + index;
+					quantite.labels[0].htmlFor = quantite.id;
+					quantite.labels[0].textContent = 'Quantité';
+				});
+			}
+			ajouter.addEventListener('click', function () {
+				const ligne = tbody.rows[0].cloneNode(true);
+				ligne.querySelector('select').selectedIndex = 0;
+				ligne.querySelector('input').value = '';
+				ligne.querySelector('input').required = false;
+				tbody.appendChild(ligne);
+				actualiserLignes();
+			});
+			tbody.addEventListener('click', function (event) {
+				if (event.target.classList.contains('supprimer-ligne') && tbody.rows.length > 1) {
+					event.target.closest('tr').remove();
+					actualiserLignes();
+				}
+			});
+			actualiserLignes();
+		}());
+	</script>
 <?php endif; ?>
