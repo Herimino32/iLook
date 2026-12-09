@@ -7,81 +7,52 @@ use Flight;
 use DateTimeImmutable;
 use app\helpers\SearchHelper;
 require_once __DIR__ . '/../models/Client.php';
+use app\helpers\ConfigRecherche;
+
 
 
 class ClientController
 {
     private Client $clientModel;
-    private array $configurationRecherche = [
-    'tri' => [
-        'prenom' => 'prenom',
-        'nom' => 'nom_famille',
-        'email' => 'email',
-        'date' => 'date_creation'
-    ],
+    private array $configurationRecherche;
+  
 
-    'tri_defaut' => 'date',
-
-    'filtres' => [
-        'date_debut' => 'date',
-        'date_fin' => 'date'
-    ]
-];
-
-    public function __construct()
-    {
-        $this->clientModel = new Client(Flight::db());
-    }
+   public function __construct()
+{
+    $this->clientModel = new Client(Flight::db());
+    $this->configurationRecherche = ConfigRecherche::depuis(Client::class);
+}
 
     /**
      * Liste des clients
      */
-    public function index(): void
-{
-    $params = SearchHelper::getParams(
-        $_GET,
-        $this->configurationRecherche
-    );
+       public function index(): void
+    {
+        $params = SearchHelper::getParams($_GET, $this->configurationRecherche);
 
-    $page = filter_var(
-        $_GET['page'] ?? 1,
-        FILTER_VALIDATE_INT
-    );
+        $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
+        $page = ($page !== false && $page > 0) ? $page : 1;
 
-    $page = ($page !== false && $page > 0) ? $page : 1;
+        $limite = 10;
+        $total = $this->clientModel->countFiltered($params);
 
-    $limite = 10;
-    $total = $this->clientModel->countFiltered($params);
+        $nombrePages = (int) ceil($total / $limite);
+        $page = $nombrePages > 0 ? min($page, $nombrePages) : 1;
 
-    $nombrePages = (int) ceil($total / $limite);
-      $page = $nombrePages > 0
-        ? min($page, $nombrePages)
-        : 1;
+        $offset = ($page - 1) * $limite;
 
-    $offset = ($page - 1) * $limite;
+        $clients = $this->clientModel->getFiltered($params, $limite, $offset);
 
-    $clients = $this->clientModel->getFiltered(
-        $params,
-        $limite,
-        $offset
-    );
-
-    $urlPagination = SearchHelper::buildUrl('/clients', [
-        'recherche' => $params['recherche'],
-        'tri' => $params['tri'],
-        'ordre' => strtolower($params['ordre']),
-        ...$params['filtres']
-    ]);
-
-    Flight::render('clients/index', [
-        'clients' => $clients,
-        'page' => $page,
-        'totalPages' => $nombrePages,
-        'totalClients' => $total,
-        'params' => $params,
-        'urlPagination' => $urlPagination
-    ]);
-}
+        Flight::render('clients/index', [
+            'clients'       => $clients,
+            'page'          => $page,
+            'totalPages'    => $nombrePages,
+            'totalClients'  => $total,
+            'params'        => $params,
+            'configuration' => $this->configurationRecherche,
+            'csrf'          => Csrf::token(),
+        ]);
+    }
     /**
      * Détail d'un client
      */
@@ -143,85 +114,7 @@ public function create(): void
 /**
  * Traiter le formulaire de création.
  */
-public function store(): void
-{
-    if (!Csrf::verifier($_POST['csrf'] ?? null)) {
-        Acces::refuser();
-    }
 
-    $ancien = [
-        'prenom' => trim($_POST['prenom'] ?? ''),
-        'nom_famille' => trim($_POST['nom_famille'] ?? ''),
-        'telephone' => trim($_POST['telephone'] ?? ''),
-        'email' => trim($_POST['email'] ?? ''),
-        'adresse' => trim($_POST['adresse'] ?? ''),
-        'date_naissance' => trim($_POST['date_naissance'] ?? ''),
-        'notes' => trim($_POST['notes'] ?? ''),
-        'utilisateur_id' => trim($_POST['utilisateur_id'] ?? '')
-    ];
-
-    $erreurs = [];
-
-    // Prénom
-    if ($ancien['prenom'] === '') {
-        $erreurs['prenom'] = 'Le prénom est obligatoire.';
-    } elseif (mb_strlen($ancien['prenom']) > 100) {
-        $erreurs['prenom'] = 'Le prénom est trop long.';
-    }
-
-    // Nom
-    if ($ancien['nom_famille'] === '') {
-        $erreurs['nom_famille'] = 'Le nom est obligatoire.';
-    } elseif (mb_strlen($ancien['nom_famille']) > 100) {
-        $erreurs['nom_famille'] = 'Le nom est trop long.';
-    }
-
-    // Téléphone et email : au moins un des deux
-    if ($ancien['telephone'] === '' && $ancien['email'] === '') {
-        $erreurs['contact'] = 'Un téléphone ou un email est obligatoire.';
-    }
-
-    if ($ancien['email'] !== '' && !filter_var($ancien['email'], FILTER_VALIDATE_EMAIL)) {
-        $erreurs['email'] = 'Adresse email invalide.';
-    }
-
-    // Date de naissance
-    if ($ancien['date_naissance'] !== '') {
-        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $ancien['date_naissance']);
-
-        if (!$date || $date->format('Y-m-d') !== $ancien['date_naissance']) {
-            $erreurs['date_naissance'] = 'Date invalide.';
-        } elseif ($date > new DateTimeImmutable('today')) {
-            $erreurs['date_naissance'] = 'La date ne peut pas être dans le futur.';
-        }
-    }
-
-
-
-    if (!empty($erreurs)) {
-        Flight::render('clients/create', [
-            'erreurs' => $erreurs,
-            'ancien' => $ancien,
-            'csrf' => Csrf::token(),
-        ]);
-        return;
-    }
-
-    $donnees = [
-        'prenom' => $ancien['prenom'],
-        'nom_famille' => $ancien['nom_famille'],
-        'telephone' => $ancien['telephone'] !== '' ? $ancien['telephone'] : null,
-        'email' => $ancien['email'] !== '' ? $ancien['email'] : null,
-        'adresse' => $ancien['adresse'] !== '' ? $ancien['adresse'] : null,
-        'date_naissance' => $ancien['date_naissance'] !== '' ? $ancien['date_naissance'] : null,
-        'notes' => $ancien['notes'] !== '' ? $ancien['notes'] : null,
-        'utilisateur_id' => null
-    ];
-
-    $id = $this->clientModel->create($donnees);
-
-    Flight::redirect('/clients/' . $id);
-}
 public function edit(string $id): void
 {
     $id = (int) $id;
@@ -229,128 +122,168 @@ public function edit(string $id): void
     $client = $this->clientModel->getById($id);
 
     if (!$client) {
-        Flight::response()->status(404);
-        Flight::render('errors/404', [
-    'titre' => 'Client introuvable',
-    'message' => 'Le client recherché n’existe pas ou a été supprimé.',
-    'urlRetour' => '/clients',
-    'texteRetour' => 'Retour à la liste des clients'
-]);
+        $this->clientIntrouvable();
         return;
     }
 
     Flight::render('clients/edit', [
         'client' => $client,
-        'erreurs' => []
+        'erreurs' => [],
+        'csrf'    => Csrf::token(),
     ]);
 }
-public function update(string $id): void
+public function store(): void
 {
-    $id = (int) $id;
-
-    $client = $this->clientModel->getById($id);
-
-    if (!$client) {
-        Flight::response()->status(404);
-        Flight::render('errors/404', [
-    'titre' => 'Client introuvable',
-    'message' => 'Le client recherché n’existe pas ou a été supprimé.',
-    'urlRetour' => '/clients',
-    'texteRetour' => 'Retour à la liste des clients'
-]);
-        return;
+    if (!Csrf::verifier($_POST['csrf'] ?? null)) {
+        Acces::refuser();
     }
 
-    $donnees = [
-        'prenom' => trim($_POST['prenom'] ?? ''),
-        'nom_famille' => trim($_POST['nom_famille'] ?? ''),
-        'telephone' => trim($_POST['telephone'] ?? ''),
-        'email' => trim($_POST['email'] ?? ''),
-        'adresse' => trim($_POST['adresse'] ?? ''),
-        'date_naissance' => trim($_POST['date_naissance'] ?? ''),
-        'notes' => trim($_POST['notes'] ?? '')
-    ];
+    $donnees = $this->lireFormulaire();
+    $erreurs = $this->valider($donnees);
 
-    $erreurs = [];
-
-    // Prénom
-    if ($donnees['prenom'] === '') {
-        $erreurs['prenom'] = 'Le prénom est obligatoire.';
-    }
-
-    // Nom
-    if ($donnees['nom_famille'] === '') {
-        $erreurs['nom_famille'] = 'Le nom est obligatoire.';
-    }
-
-    // Téléphone ou email
-    if ($donnees['telephone'] === '' && $donnees['email'] === '') {
-        $erreurs['contact'] = 'Un téléphone ou un email est obligatoire.';
-    }
-
-    // Format email
-    if (
-        $donnees['email'] !== ''
-        && !filter_var($donnees['email'], FILTER_VALIDATE_EMAIL)
-    ) {
-        $erreurs['email'] = 'Adresse email invalide.';
-    }
-
-    // Date de naissance
-    if ($donnees['date_naissance'] !== '') {
-        $date = DateTimeImmutable::createFromFormat(
-            '!Y-m-d',
-            $donnees['date_naissance']
-        );
-
-        if (
-            !$date
-            || $date->format('Y-m-d') !== $donnees['date_naissance']
-        ) {
-            $erreurs['date_naissance'] = 'Date invalide.';
-        } elseif ($date > new DateTimeImmutable('today')) {
-            $erreurs['date_naissance'] = 'La date ne peut pas être dans le futur.';
-        }
-    }
-
-    if (!empty($erreurs)) {
-        Flight::render('clients/edit', [
-            'client' => array_merge($client, $donnees),
-            'erreurs' => $erreurs
+    if ($erreurs) {
+        Flight::render('clients/create', [
+            'erreurs' => $erreurs,
+            'ancien'  => $donnees,
+            'csrf'    => Csrf::token(),
         ]);
         return;
     }
 
-    // Transformer les chaînes vides en NULL
-    foreach (['telephone', 'email', 'adresse', 'date_naissance', 'notes'] as $champ) {
-        if ($donnees[$champ] === '') {
-            $donnees[$champ] = null;
-        }
+    $donnees = $this->videEnNull($donnees) + ['utilisateur_id' => null];
+    $id = $this->clientModel->create($donnees);
+
+    Flight::redirect('/clients/' . $id);
+}
+
+public function update(string $id): void
+{
+    if (!Csrf::verifier($_POST['csrf'] ?? null)) {
+        Acces::refuser();
     }
 
-    $this->clientModel->update($id, $donnees);
+    $id = (int) $id;
+    $client = $this->clientModel->getById($id);
+
+    if (!$client) {
+        $this->clientIntrouvable();
+        return;
+    }
+
+    $donnees = $this->lireFormulaire();
+    $erreurs = $this->valider($donnees);
+
+    if ($erreurs) {
+        Flight::render('clients/edit', [
+            'client'  => array_merge($client, $donnees),
+            'erreurs' => $erreurs,
+            'csrf'    => Csrf::token(),
+        ]);
+        return;
+    }
+
+    $this->clientModel->update($id, $this->videEnNull($donnees));
 
     Flight::redirect('/clients/' . $id);
 }
 public function destroy(string $id): void
 {
-    $id = (int) $id;
+    $this->exigerGestionnaire();
 
-    $client = $this->clientModel->getById($id);
+    if (!Csrf::verifier($_POST['csrf'] ?? null)) {
+        Acces::refuser();
+    }
+
+    $id = (int) $id;
+    $client = $id > 0 ? $this->clientModel->getById($id) : false;
 
     if (!$client) {
-        Flight::response()->status(404);
-        Flight::render('errors/404', [
-    'titre' => 'Client introuvable',
-    'message' => 'Le client recherché n’existe pas ou a été supprimé.',
-    'urlRetour' => '/clients',
-    'texteRetour' => 'Retour à la liste des clients'
-]);
+        $this->clientIntrouvable();
         return;
     }
 
     $this->clientModel->delete($id);
 
     Flight::redirect('/clients');
+}
+
+/** Réservé aux gestionnaires. */
+private function exigerGestionnaire(): void
+{
+    $utilisateur = Acces::utilisateur();
+
+    if (($utilisateur['role'] ?? null) !== 'gestionnaire') {
+        Acces::refuser();
+    }
+}
+
+    private function clientIntrouvable(): void
+    {
+        Flight::response()->status(404);
+        Flight::render('errors/404', [
+            'titre'       => 'Client introuvable',
+            'message'     => 'Le client recherché n’existe pas ou a été supprimé.',
+            'urlRetour'   => '/clients',
+            'texteRetour' => 'Retour à la liste des clients',
+        ]);
+    }
+    /** Lit et nettoie les champs du formulaire. */
+private function lireFormulaire(): array
+{
+    $champs = ['prenom', 'nom_famille', 'telephone', 'email', 'adresse', 'date_naissance', 'notes'];
+    $donnees = [];
+
+    foreach ($champs as $champ) {
+        $valeur = $_POST[$champ] ?? '';
+        $donnees[$champ] = is_string($valeur) ? trim($valeur) : '';
+    }
+
+    return $donnees;
+}
+
+/** Retourne le tableau des erreurs (vide si tout est valide). */
+private function valider(array $d): array
+{
+    $erreurs = [];
+
+    foreach (['prenom' => 'Le prénom', 'nom_famille' => 'Le nom'] as $champ => $libelle) {
+        if ($d[$champ] === '') {
+            $erreurs[$champ] = "$libelle est obligatoire.";
+        } elseif (mb_strlen($d[$champ]) > 100) {
+            $erreurs[$champ] = "$libelle est trop long.";
+        }
+    }
+
+    if ($d['telephone'] === '' && $d['email'] === '') {
+        $erreurs['contact'] = 'Un téléphone ou un email est obligatoire.';
+    }
+
+    if ($d['email'] !== '' && !filter_var($d['email'], FILTER_VALIDATE_EMAIL)) {
+        $erreurs['email'] = 'Adresse email invalide.';
+    }
+
+    if ($d['date_naissance'] !== '') {
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $d['date_naissance']);
+
+        if (!$date || $date->format('Y-m-d') !== $d['date_naissance']) {
+            $erreurs['date_naissance'] = 'Date invalide.';
+        } elseif ($date > new DateTimeImmutable('today')) {
+            $erreurs['date_naissance'] = 'La date ne peut pas être dans le futur.';
+        }
+    }
+
+    return $erreurs;
+}
+
+/** Chaînes vides → NULL pour les champs facultatifs. */
+private function videEnNull(array $d): array
+{
+    foreach (['telephone', 'email', 'adresse', 'date_naissance', 'notes'] as $champ) {
+        if ($d[$champ] === '') {
+            $d[$champ] = null;
+        }
+    }
+
+    return $d;
 }
 }

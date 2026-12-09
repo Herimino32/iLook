@@ -10,5 +10,6 @@ final class Recherche
         public string $url,
         public string $placeholder = 'Rechercher...',
         public string $triDefaut = '',
+        public array $colonnes = []   // ← ajouté
     ) {}
 }

@@ -11,5 +11,7 @@ final class Filtre
         public string $libelle,
         public string $type = 'text',   // text, date, select...
         public array $options = [],     // pour select
+        public string $colonne = '',    // colonne SQL
+        public string $operateur = '=',  // =, <, >, LIKE...
     ) {}
 }

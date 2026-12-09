@@ -1,60 +1,40 @@
-
 <?php
-$filtresActuels = $params['filtres'] ?? [];
+$urlBase              = $configuration['url'];
+$configurationFiltres = $configuration['filtres'];
+$filtresActuels       = $params['filtres'] ?? [];
 ?>
 
-<form method="GET"
-      action="<?= htmlspecialchars($urlBase) ?>"
-      class="row g-3 mb-3">
 
-    <input type="hidden" name="recherche"
-           value="<?= htmlspecialchars($params['recherche'] ?? '') ?>">
 
-    <input type="hidden" name="tri"
-           value="<?= htmlspecialchars($params['tri'] ?? '') ?>">
 
-    <input type="hidden" name="ordre"
-           value="<?= htmlspecialchars(strtolower($params['ordre'] ?? 'desc')) ?>">
+<form method="GET" action="<?= htmlspecialchars($urlBase) ?>" class="row g-3 mb-3">
 
-    <?php foreach ($configurationFiltres as $nom => $configuration): ?>
+    <input type="hidden" name="recherche" value="<?= htmlspecialchars($params['recherche'] ?? '') ?>">
 
+    <input type="hidden" name="tri" value="<?= htmlspecialchars($params['tri'] ?? '') ?>">
+
+    <input type="hidden" name="ordre" value="<?= htmlspecialchars(strtolower($params['ordre'] ?? 'desc')) ?>">
+
+  
+
+    <?php foreach ($configurationFiltres as $nom => $filtre): ?>
         <div class="col-md-3">
+            <label class="form-label"><?= htmlspecialchars($filtre['libelle']) ?></label>
 
-            <label class="form-label">
-                <?= htmlspecialchars($configuration['libelle']) ?>
-            </label>
-
-            <?php if ($configuration['type'] === 'select'): ?>
-
-                <select name="<?= htmlspecialchars($nom) ?>"
-                        class="form-select">
-
+            <?php if ($filtre['type'] === 'select'): ?>
+                <select name="<?= htmlspecialchars($nom) ?>" class="form-select">
                     <option value="">Tous</option>
-
-                    <?php foreach ($configuration['options'] as $valeur => $libelle): ?>
-                        <option
-                            value="<?= htmlspecialchars((string) $valeur) ?>"
-                            <?= ($filtresActuels[$nom] ?? '') === (string) $valeur ? 'selected' : '' ?>
-                        >
+                    <?php foreach ($filtre['options'] as $valeur => $libelle): ?>
+                        <option value="<?= htmlspecialchars((string) $valeur) ?>" <?= ($filtresActuels[$nom] ?? '') === (string) $valeur ? 'selected' : '' ?>>
                             <?= htmlspecialchars($libelle) ?>
                         </option>
                     <?php endforeach; ?>
-
                 </select>
-
             <?php else: ?>
-
-                <input
-                    type="<?= htmlspecialchars($configuration['type']) ?>"
-                    name="<?= htmlspecialchars($nom) ?>"
-                    class="form-control"
-                    value="<?= htmlspecialchars($filtresActuels[$nom] ?? '') ?>"
-                >
-
+                <input type="<?= htmlspecialchars($filtre['type']) ?>" name="<?= htmlspecialchars($nom) ?>" class="form-control"
+                    value="<?= htmlspecialchars($filtresActuels[$nom] ?? '') ?>">
             <?php endif; ?>
-
         </div>
-
     <?php endforeach; ?>
 
     <div class="col-12">

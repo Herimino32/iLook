@@ -10,5 +10,6 @@ final class Triable
         public string $cle,       // valeur dans l'URL
         public string $libelle,   // texte de l'en-tête
         public string $colonne,   // colonne SQL
+        
     ) {}
 }

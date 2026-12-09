@@ -1,6 +1,24 @@
 <?php
 namespace app\models;
 use PDO;
+
+use app\helpers\{ConfigRecherche, SearchHelper};
+
+
+use app\attributes\{Recherche, Triable, Filtre};
+
+#[Recherche(
+    url: '/clients',
+    placeholder: 'Nom, prénom, téléphone ou email...',
+    triDefaut: 'date'
+)]
+#[Triable('prenom', 'Prénom', 'prenom')]
+#[Triable('nom',    'Nom',    'nom_famille')]
+#[Triable('email',  'Email',  'email')]
+#[Triable('date',   'Date',   'date_creation')]
+#[Filtre('date_debut', 'Date de début', 'date')]
+#[Filtre('date_fin',   'Date de fin',   'date')]
+
 class Client
 {
     private PDO $db;
@@ -191,96 +209,43 @@ public function delete(int $id): void
     $stmt->execute(['id' => $id]);
 }
 
-public function getFiltered(
-    array $params,
-    int $limit,
-    int $offset
-): array {
-    $colonnesAutorisees = [
-        'prenom' => 'prenom',
-        'nom' => 'nom_famille',
-        'email' => 'email',
-        'date' => 'date_creation'
-    ];
+public function countFiltered(array $params): int
+{
+    [$where, $liaisons] = SearchHelper::construireWhere(
+        ConfigRecherche::depuis(self::class),
+        $params
+    );
 
-    $tri = $colonnesAutorisees[$params['tri'] ?? 'date']
-        ?? 'date_creation';
+    $stmt = $this->db->prepare("SELECT COUNT(*) FROM clients $where");
+    $stmt->execute($liaisons);
 
-    $ordre = ($params['ordre'] ?? 'DESC') === 'ASC'
-        ? 'ASC'
-        : 'DESC';
+    return (int) $stmt->fetchColumn();
+}
 
-    [$conditions, $donnees] = $this->construireConditions($params);
+public function getFiltered(array $params, int $limite, int $offset): array
+{
+    $config = ConfigRecherche::depuis(self::class);
+    [$where, $liaisons] = SearchHelper::construireWhere($config, $params);
 
-    $sql = "
-        SELECT id, prenom, nom_famille, telephone, email, date_creation
-        FROM clients
-        WHERE " . implode(' AND ', $conditions) . "
-        ORDER BY $tri $ordre
-        LIMIT :limit OFFSET :offset
-    ";
+    $colonne = $config['tri'][$params['tri']]['colonne'];  // liste blanche
+    $ordre   = $params['ordre'];                           // 'ASC' ou 'DESC'
 
-    $stmt = $this->db->prepare($sql);
+    $stmt = $this->db->prepare(
+        "SELECT * FROM clients $where
+         ORDER BY $colonne $ordre, id DESC
+         LIMIT :limite OFFSET :offset"
+    );
 
-    foreach ($donnees as $nom => $valeur) {
-        $stmt->bindValue(":$nom", $valeur);
+    foreach ($liaisons as $cle => $valeur) {
+        $stmt->bindValue($cle, $valeur);
     }
-
-    $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
     $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-
     $stmt->execute();
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
 
-public function countFiltered(array $params): int
-{
-    [$conditions, $donnees] = $this->construireConditions($params);
-
-    $sql = "
-        SELECT COUNT(*)
-        FROM clients
-        WHERE " . implode(' AND ', $conditions);
-
-    $stmt = $this->db->prepare($sql);
-    $stmt->execute($donnees);
-
-    return (int) $stmt->fetchColumn();
-}
-
-
-private function construireConditions(array $params): array
-{
-    $conditions = ['deleted_at IS NULL'];
-    $donnees = [];
-
-    // Recherche textuelle
-    if (!empty($params['recherche'])) {
-        $conditions[] = "(
-            prenom LIKE :recherche
-            OR nom_famille LIKE :recherche
-            OR telephone LIKE :recherche
-            OR email LIKE :recherche
-        )";
-
-        $donnees['recherche'] = '%' . $params['recherche'] . '%';
-    }
-
-    // Filtre par date de début
-    if (!empty($params['filtres']['date_debut'])) {
-        $conditions[] = 'date_creation >= :date_debut';
-        $donnees['date_debut'] = $params['filtres']['date_debut'];
-    }
-
-    // Filtre par date de fin
-    if (!empty($params['filtres']['date_fin'])) {
-        $conditions[] = 'date_creation <= :date_fin';
-        $donnees['date_fin'] = $params['filtres']['date_fin'];
-    }
-
-    return [$conditions, $donnees];
-}
 
 }

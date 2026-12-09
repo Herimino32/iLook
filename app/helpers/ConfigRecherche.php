@@ -21,11 +21,12 @@ class ConfigRecherche
         $r = $attrRecherche->newInstance();
 
         $config = [
-            'url'         => $r->url,
+            'url' => $r->url,
             'placeholder' => $r->placeholder,
-            'tri_defaut'  => $r->triDefaut,
-            'tri'         => [],
-            'filtres'     => [],
+            'tri_defaut' => $r->triDefaut,
+            'colonnes' => $r->colonnes,
+            'tri' => [],
+            'filtres' => [],
         ];
 
         foreach ($ref->getAttributes(Triable::class) as $a) {
@@ -37,8 +38,10 @@ class ConfigRecherche
             $f = $a->newInstance();
             $config['filtres'][$f->nom] = [
                 'libelle' => $f->libelle,
-                'type'    => $f->type,
+                'type' => $f->type,
                 'options' => $f->options,
+                'colonne' => $f->colonne,       // ← ajouté
+                'operateur' => $f->operateur,
             ];
         }
 
