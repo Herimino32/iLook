@@ -3,7 +3,24 @@
 namespace app\models;
 
 use PDO;
+use app\helpers\{ConfigRecherche, SearchHelper};
+use app\attributes\{Filtre, Recherche, Triable};
 
+#[Recherche(
+    url: '/products',
+    placeholder: 'Nom, référence, marque ou catégorie...',
+    triDefaut: 'date',
+    colonnes: ['p.reference', 'p.nom', 'p.marque', 'c.nom']
+)]
+#[Triable('reference', 'Référence', 'p.reference')]
+#[Triable('nom', 'Produit', 'p.nom')]
+#[Triable('categorie', 'Catégorie', 'c.nom')]
+#[Triable('prix', 'Prix de vente', 'p.prix_vente')]
+#[Triable('stock', 'Stock', 'p.stock')]
+#[Triable('date', 'Date', 'p.date_creation')]
+#[Filtre('categorie_id', 'Catégorie', 'select', [], 'p.categorie_id')]
+#[Filtre('date_debut', 'Date de début', 'date', [], 'p.date_creation', '>=')]
+#[Filtre('date_fin', 'Date de fin', 'date', [], 'p.date_creation', '<=')]
 class Product
 {
     private PDO $db;
@@ -16,7 +33,7 @@ class Product
     /**
      * Récupérer tous les produits avec leur catégorie.
      */
-    public function getAll(): array
+    public function getAll(string $recherche = ''): array
     {
         $sql = "
             SELECT
@@ -32,10 +49,91 @@ class Product
             FROM produits p
             INNER JOIN categories c ON c.id = p.categorie_id
             WHERE p.date_suppression IS NULL
-            ORDER BY p.id DESC
         ";
 
-        $stmt = $this->db->query($sql);
+        $parametres = [];
+        if ($recherche !== '') {
+            $terme = '%' . strtr($recherche, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+            $sql .= "
+                AND (
+                    p.reference LIKE :reference ESCAPE '!'
+                    OR p.nom LIKE :nom ESCAPE '!'
+                    OR p.marque LIKE :marque ESCAPE '!'
+                    OR c.nom LIKE :categorie ESCAPE '!'
+                )
+            ";
+            $parametres = [
+                'reference' => $terme,
+                'nom' => $terme,
+                'marque' => $terme,
+                'categorie' => $terme,
+            ];
+        }
+
+        $sql .= ' ORDER BY p.id DESC';
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($parametres);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function countFiltered(array $params): int
+    {
+        $config = ConfigRecherche::depuis(self::class);
+        [$where, $liaisons] = SearchHelper::construireWhere(
+            $config,
+            $params,
+            'p.date_suppression IS NULL'
+        );
+
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*)
+             FROM produits p
+             INNER JOIN categories c ON c.id = p.categorie_id
+             $where"
+        );
+        $stmt->execute($liaisons);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function getFiltered(array $params, int $limite, int $offset): array
+    {
+        $config = ConfigRecherche::depuis(self::class);
+        [$where, $liaisons] = SearchHelper::construireWhere(
+            $config,
+            $params,
+            'p.date_suppression IS NULL'
+        );
+
+        $colonne = $config['tri'][$params['tri']]['colonne'];
+        $ordre = $params['ordre'];
+
+        $stmt = $this->db->prepare(
+            "SELECT
+                p.id,
+                p.reference,
+                p.nom,
+                p.marque,
+                p.modele,
+                p.prix_vente,
+                p.stock,
+                p.photo,
+                c.nom AS categorie
+             FROM produits p
+             INNER JOIN categories c ON c.id = p.categorie_id
+             $where
+             ORDER BY $colonne $ordre, p.id DESC
+             LIMIT :limite OFFSET :offset"
+        );
+
+        foreach ($liaisons as $cle => $valeur) {
+            $stmt->bindValue($cle, $valeur);
+        }
+        $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }

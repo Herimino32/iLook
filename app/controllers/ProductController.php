@@ -6,14 +6,18 @@ use app\models\Product;
 use flight\Engine;
 use Flight;
 use app\utils\Csrf;
+use app\helpers\ConfigRecherche;
+use app\helpers\SearchHelper;
 
 class ProductController
 {
     private Product $productModel;
+    private array $configurationRecherche;
 
     public function __construct()
     {
         $this->productModel = new Product(\Flight::db());
+        $this->configurationRecherche = ConfigRecherche::depuis(Product::class);
     }
 
     /**
@@ -21,10 +25,35 @@ class ProductController
      */
     public function index(): void
     {
-        $produits = $this->productModel->getAll();
+        $optionsCategories = [];
+        foreach ($this->productModel->getCategories() as $categorie) {
+            $optionsCategories[(string) $categorie['id']] = $categorie['nom'];
+        }
+        $this->configurationRecherche['filtres']['categorie_id']['options'] = $optionsCategories;
+
+        $params = SearchHelper::getParams($_GET, $this->configurationRecherche);
+
+        $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
+        $page = ($page !== false && $page > 0) ? $page : 1;
+
+        $limite = 10;
+        $total = $this->productModel->countFiltered($params);
+        $nombrePages = (int) ceil($total / $limite);
+        $page = $nombrePages > 0 ? min($page, $nombrePages) : 1;
+
+        $produits = $this->productModel->getFiltered(
+            $params,
+            $limite,
+            ($page - 1) * $limite
+        );
 
         \Flight::render('products/index', [
-            'produits' => $produits
+            'produits' => $produits,
+            'page' => $page,
+            'totalPages' => $nombrePages,
+            'totalProduits' => $total,
+            'params' => $params,
+            'configuration' => $this->configurationRecherche,
         ]);
     }
 

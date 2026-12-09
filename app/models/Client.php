@@ -1,6 +1,24 @@
 <?php
 namespace app\models;
 use PDO;
+
+use app\helpers\{ConfigRecherche, SearchHelper};
+
+
+use app\attributes\{Recherche, Triable, Filtre};
+
+#[Recherche(
+    url: '/clients',
+    placeholder: 'Nom, prénom, téléphone ou email...',
+    triDefaut: 'date'
+)]
+#[Triable('prenom', 'Prénom', 'prenom')]
+#[Triable('nom',    'Nom',    'nom_famille')]
+#[Triable('email',  'Email',  'email')]
+#[Triable('date',   'Date',   'date_creation')]
+#[Filtre('date_debut', 'Date de début', 'date')]
+#[Filtre('date_fin',   'Date de fin',   'date')]
+
 class Client
 {
     private PDO $db;
@@ -190,5 +208,44 @@ public function delete(int $id): void
     $stmt = $this->db->prepare($sql);
     $stmt->execute(['id' => $id]);
 }
+
+public function countFiltered(array $params): int
+{
+    [$where, $liaisons] = SearchHelper::construireWhere(
+        ConfigRecherche::depuis(self::class),
+        $params
+    );
+
+    $stmt = $this->db->prepare("SELECT COUNT(*) FROM clients $where");
+    $stmt->execute($liaisons);
+
+    return (int) $stmt->fetchColumn();
+}
+
+public function getFiltered(array $params, int $limite, int $offset): array
+{
+    $config = ConfigRecherche::depuis(self::class);
+    [$where, $liaisons] = SearchHelper::construireWhere($config, $params);
+
+    $colonne = $config['tri'][$params['tri']]['colonne'];  // liste blanche
+    $ordre   = $params['ordre'];                           // 'ASC' ou 'DESC'
+
+    $stmt = $this->db->prepare(
+        "SELECT * FROM clients $where
+         ORDER BY $colonne $ordre, id DESC
+         LIMIT :limite OFFSET :offset"
+    );
+
+    foreach ($liaisons as $cle => $valeur) {
+        $stmt->bindValue($cle, $valeur);
+    }
+    $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+    $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
 
 }

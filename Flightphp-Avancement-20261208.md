@@ -94,17 +94,21 @@ Test CLI sur une base temporaire : un autre utilisateur ne récupère pas la com
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 12/09/2026 | ETU004359 |
+| Recherche textuelle avec délai de déclenchement [x] | 12/09/2026 | ETU004359 |
+| Filtres (statut, date, catégorie) [x] | 12/09/2026 | ETU004359 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse [x] | 12/09/2026 | ETU004359 |
+| Message clair quand aucun résultat ne correspond [x] | 12/09/2026 | ETU004359 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+Le formulaire filter.php envoie en GET la recherche, la catégorie, les dates, le tri et la page.
+index valide ces paramètres avec getParams et la configuration de Product.
+construireWhere prépare les conditions SQL; countFiltered et getFiltered appliquent le comptage, le tri et la pagination.
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+ 100 000 produits synthétiques dans SQLite en mémoire ; comptage filtré et première page de 10 produits en 69,76 ms (17 857 résultats, génération des données exclue).
+
 
 ---
 
