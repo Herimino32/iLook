@@ -10,6 +10,7 @@ use app\middlewares\AuthMiddleware;
 use app\controllers\ProductController;
 use app\controllers\CommandeController;
 use app\controllers\DevisController;
+use app\controllers\TableauDeBordController;
 /** 
  * @var Router $router 
  * @var Engine $app
@@ -27,6 +28,9 @@ $router->group('', function (Router $router) use ($app) {
 	$router->group('', function (Router $router) {
 		$router->post('/deconnexion', [AuthController::class, 'logout']);
 	}, [new AuthMiddleware()]);
+	$router->group('', function (Router $router) {
+		$router->get('/tableau-de-bord', [TableauDeBordController::class, 'index']);
+	}, [new AuthMiddleware(['gestionnaire', 'administrateur'])]);
 	$router->group('/commandes', function (Router $router) {
 		$router->get('/', [CommandeController::class, 'index']);
 		$router->get('/@id:[0-9]+', [CommandeController::class, 'show']);

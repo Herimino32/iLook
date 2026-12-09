@@ -22,6 +22,13 @@ php app/database/migrate.php --fresh --seed
 Le fichier `ilook.sqlite` n'est pas versionné : chaque membre du binôme le crée avec cette commande.
 **Attention :** `--fresh` efface les données saisies à la main.
 
+## Données de démonstration du tableau de bord
+Après la migration, générer des commandes et des devis répartis sur les 90 derniers jours :
+```bash
+php app/database/demo_data.php --jours=90 --nb=60
+```
+Le script ajoute des données préfixées `DEMO-` et ne purge rien. Pour revenir à un jeu propre, exécuter `php app/database/migrate.php --fresh --seed` (cette commande efface les données locales). Pour générer sur une copie, préciser par exemple `--base=/tmp/ilook.sqlite`.
+
 ## Statuts
 - Devis : `en_attente`, `brouillon`, `envoye`, `accepte`, `refuse`, `expire`.
 - Commandes : `en_attente`, `confirmee`, `terminee`, `annulee`.
