@@ -5,8 +5,8 @@ use app\models\Commande;
 use app\utils\Acces;
 use app\utils\Csrf;
 use Flight;
+use PDOException;
 use RuntimeException;
-use Throwable;
 
 class CommandeController
 {
@@ -46,36 +46,47 @@ class CommandeController
 			Acces::refuser();
 			return;
 		}
-		$clientId = filter_var($_POST['client_id'] ?? null, FILTER_VALIDATE_INT);
-		$lignes = $this->lignesPostees();
+		$post = $_POST;
 		$erreurs = [];
-		if ($clientId === false || $clientId === null || $clientId <= 0) {
-			$erreurs[] = 'Veuillez sélectionner un client valide.';
+		$clientPoste = $post['client_id'] ?? null;
+		$clientId = is_scalar($clientPoste) ? filter_var($clientPoste, FILTER_VALIDATE_INT) : false;
+		$clientIds = array_map('intval', array_column($this->commandes->clients(), 'id'));
+		if ($clientId === false || $clientId <= 0 || !in_array($clientId, $clientIds, true)) {
+			$erreurs['client_id'] = 'Veuillez sélectionner un client valide.';
 		}
-		if ($lignes === []) {
-			$erreurs[] = 'Ajoutez au moins un produit avec une quantité valide.';
-		}
+		$lignes = $this->lignesPostees($post, $erreurs);
 		if ($erreurs !== []) {
-			$this->afficher('commandes/create', $this->donneesFormulaire($erreurs, $_POST));
+			$this->afficher('commandes/create', $this->donneesFormulaire($erreurs, $post));
 			return;
 		}
 		try {
 			$id = $this->commandes->creer((int) $clientId, (int) $utilisateur['id'], $lignes);
 			$_SESSION['flash'] = 'La commande a été créée.';
 			Flight::redirect('/commandes/' . $id);
-		} catch (Throwable) {
+		} catch (PDOException) {
 			$this->afficher('commandes/create', $this->donneesFormulaire(
-				['La commande n’a pas pu être créée. Vérifiez les informations saisies.'], $_POST
+				['lignes' => 'La commande n’a pas pu être créée. Vérifiez les produits et les quantités.'],
+				$post
+			));
+		} catch (RuntimeException $erreur) {
+			$this->afficher('commandes/create', $this->donneesFormulaire(
+				['lignes' => $erreur->getMessage()],
+				$post
 			));
 		}
 	}
 
 	public function show(string $id): void
 	{
+		$this->afficherDetailCommande((int) $id, [], []);
+	}
+
+	private function afficherDetailCommande(int $id, array $erreurs, array $valeurs): void
+	{
 		$utilisateur = Acces::utilisateur();
 		$manager = ($utilisateur['role'] ?? '') === 'gestionnaire';
 		$peutVoirToutes = in_array($utilisateur['role'] ?? '', ['gestionnaire', 'administrateur'], true);
-		$commande = $this->commandes->trouver((int) $id, $peutVoirToutes ? null : (int) $utilisateur['id']);
+		$commande = $this->commandes->trouver($id, $peutVoirToutes ? null : (int) $utilisateur['id']);
 		if ($commande === false) {
 			Flight::response()->status($peutVoirToutes ? 404 : 403);
 			$this->afficher('errors/404', [
@@ -92,7 +103,8 @@ class CommandeController
 			'estGestionnaire' => $manager,
 			'produits' => $this->commandes->produits(),
 			'csrf' => Csrf::token(),
-			'erreurs' => [],
+			'erreurs' => $erreurs,
+			'valeurs' => $valeurs,
 		]);
 	}
 
@@ -106,13 +118,25 @@ class CommandeController
 			Acces::refuser();
 			return;
 		}
+		$post = $_POST;
+		$erreurs = [];
+		$lignes = $this->lignesPostees($post, $erreurs);
+		if ($erreurs !== []) {
+			$this->afficherDetailCommande((int) $id, $erreurs, $post);
+			return;
+		}
 		try {
-			$this->commandes->remplacerLignes((int) $id, $this->lignesPostees());
+			$this->commandes->remplacerLignes((int) $id, $lignes);
 			$_SESSION['flash'] = 'Les lignes de la commande ont été mises à jour.';
 			Flight::redirect('/commandes/' . (int) $id);
-		} catch (Throwable) {
-			$_SESSION['flash'] = 'La commande n’a pas pu être modifiée.';
-			Flight::redirect('/commandes/' . (int) $id);
+		} catch (PDOException) {
+			$this->afficherDetailCommande(
+				(int) $id,
+				['lignes' => 'La commande n’a pas pu être modifiée. Vérifiez les produits et les quantités.'],
+				$post
+			);
+		} catch (RuntimeException $erreur) {
+			$this->afficherDetailCommande((int) $id, ['lignes' => $erreur->getMessage()], $post);
 		}
 	}
 
@@ -126,13 +150,24 @@ class CommandeController
 			Acces::refuser();
 			return;
 		}
+		$post = $_POST;
+		$statut = $post['statut'] ?? '';
 		try {
-			$this->commandes->changerStatut((int) $id, (string) ($_POST['statut'] ?? ''));
+			if (!is_string($statut)) {
+				throw new RuntimeException('Sélectionnez un statut valide.');
+			}
+			$this->commandes->changerStatut((int) $id, $statut);
 			$_SESSION['flash'] = 'Le statut de la commande a été mis à jour.';
-		} catch (Throwable) {
-			$_SESSION['flash'] = 'Le changement de statut n’a pas été effectué.';
+			Flight::redirect('/commandes/' . (int) $id);
+		} catch (PDOException) {
+			$this->afficherDetailCommande(
+				(int) $id,
+				['statut' => 'Le changement de statut n’a pas été effectué.'],
+				$post
+			);
+		} catch (RuntimeException $erreur) {
+			$this->afficherDetailCommande((int) $id, ['statut' => $erreur->getMessage()], $post);
 		}
-		Flight::redirect('/commandes/' . (int) $id);
 	}
 
 	private function donneesFormulaire(array $erreurs = [], array $valeurs = []): array
@@ -151,19 +186,42 @@ class CommandeController
 		];
 	}
 
-	private function lignesPostees(): array
+	private function lignesPostees(array $post, array &$erreurs): array
 	{
-		$produits = $_POST['produit_id'] ?? [];
-		$quantites = $_POST['quantite'] ?? [];
+		$produits = $post['produit_id'] ?? [];
+		$quantites = $post['quantite'] ?? [];
 		if (!is_array($produits) || !is_array($quantites)) {
+			$erreurs['lignes'] = 'Les lignes doivent être envoyées sous forme de tableau.';
 			return [];
 		}
+		$produitsValides = array_map('intval', array_column($this->commandes->produits(), 'id'));
+		$produits = array_values($produits);
+		$quantites = array_values($quantites);
 		$lignes = [];
-		foreach ($produits as $index => $produitId) {
-			$quantite = $quantites[$index] ?? '';
-			if ($produitId !== '' || $quantite !== '') {
+		$nombreLignes = max(count($produits), count($quantites));
+		$aUneSaisie = false;
+		for ($index = 0; $index < $nombreLignes; $index++) {
+			$produitBrut = $produits[$index] ?? '';
+			$quantiteBrute = $quantites[$index] ?? '';
+			if ($produitBrut === '' && $quantiteBrute === '') {
+				continue;
+			}
+			$aUneSaisie = true;
+			$produitId = is_scalar($produitBrut) ? filter_var($produitBrut, FILTER_VALIDATE_INT) : false;
+			$quantite = is_scalar($quantiteBrute) ? filter_var($quantiteBrute, FILTER_VALIDATE_INT) : false;
+			if ($produitId === false || $produitId <= 0 || !in_array($produitId, $produitsValides, true)) {
+				$erreurs['produit_id_' . $index] = 'Choisissez un produit disponible.';
+			}
+			if ($quantite === false || $quantite <= 0) {
+				$erreurs['quantite_' . $index] = 'La quantité doit être un entier supérieur à zéro.';
+			}
+			if ($produitId !== false && $produitId > 0 && in_array($produitId, $produitsValides, true)
+				&& $quantite !== false && $quantite > 0) {
 				$lignes[] = ['produit_id' => $produitId, 'quantite' => $quantite];
 			}
+		}
+		if ($lignes === [] && !$aUneSaisie) {
+			$erreurs['lignes'] = 'Ajoutez au moins une ligne de produit.';
 		}
 		return $lignes;
 	}

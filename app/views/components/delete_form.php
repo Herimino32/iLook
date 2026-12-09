@@ -4,7 +4,7 @@
 <form method="POST"
       action="<?= htmlspecialchars($action) ?>"
       class="d-inline"
-      onsubmit="return confirm(<?= htmlspecialchars(json_encode($message ?? 'Confirmer la suppression ?'), ENT_QUOTES) ?>);">
+      data-confirm="<?= htmlspecialchars($message ?? 'Confirmer la suppression ?', ENT_QUOTES, 'UTF-8') ?>">
     <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf) ?>">
-    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+    <button type="submit" class="btn btn-sm btn-outline-danger"><?= htmlspecialchars($libelle ?? 'Supprimer', ENT_QUOTES, 'UTF-8') ?></button>
 </form>

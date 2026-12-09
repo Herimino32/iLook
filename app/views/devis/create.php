@@ -1,6 +1,6 @@
 <h1>Demander un devis</h1>
 <?php if ($erreurs !== []): ?>
-	<div role="alert"><ul><?php foreach ($erreurs as $erreur): ?><li><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></li><?php endforeach; ?></ul></div>
+	<div role="alert"><ul><?php foreach ($erreurs as $erreur): ?><li><?= htmlspecialchars((string) $erreur, ENT_QUOTES, 'UTF-8') ?></li><?php endforeach; ?></ul></div>
 <?php endif; ?>
 <?php if (!$clientAssocie): ?>
 	<p role="alert">Aucun profil client n’est associé à votre compte.</p>

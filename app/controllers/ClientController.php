@@ -5,6 +5,8 @@ use app\utils\Acces;
 use app\utils\Csrf;
 use Flight;
 use DateTimeImmutable;
+use PDOException;
+use RuntimeException;
 use app\helpers\SearchHelper;
 require_once __DIR__ . '/../models/Client.php';
 use app\helpers\ConfigRecherche;
@@ -28,20 +30,36 @@ class ClientController
      */
        public function index(): void
     {
-        $params = SearchHelper::getParams($_GET, $this->configurationRecherche);
+        $this->afficherListe(false);
+    }
+
+    public function supprimes(): void
+    {
+        if (!Acces::aRole('administrateur')) {
+            Acces::refuser();
+            return;
+        }
+        $this->afficherListe(true);
+    }
+
+    private function afficherListe(bool $supprimes): void
+    {
+        $configuration = $this->configurationRecherche;
+        $configuration['url'] = $supprimes ? '/clients/supprimes' : '/clients';
+        $params = SearchHelper::getParams($_GET, $configuration);
 
         $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
         $page = ($page !== false && $page > 0) ? $page : 1;
 
         $limite = 10;
-        $total = $this->clientModel->countFiltered($params);
+        $total = $this->clientModel->countFiltered($params, $supprimes);
 
         $nombrePages = (int) ceil($total / $limite);
         $page = $nombrePages > 0 ? min($page, $nombrePages) : 1;
 
         $offset = ($page - 1) * $limite;
 
-        $clients = $this->clientModel->getFiltered($params, $limite, $offset);
+        $clients = $this->clientModel->getFiltered($params, $limite, $offset, $supprimes);
 
         Flight::render('clients/index', [
             'clients'       => $clients,
@@ -49,8 +67,9 @@ class ClientController
             'totalPages'    => $nombrePages,
             'totalClients'  => $total,
             'params'        => $params,
-            'configuration' => $this->configurationRecherche,
+            'configuration' => $configuration,
             'csrf'          => Csrf::token(),
+            'afficherSupprimes' => $supprimes,
         ]);
     }
     /**
@@ -202,9 +221,39 @@ public function destroy(string $id): void
         return;
     }
 
-    $this->clientModel->delete($id);
+    if (!$this->clientModel->delete($id)) {
+        $this->clientIntrouvable();
+        return;
+    }
 
     Flight::redirect('/clients');
+}
+
+public function forceDelete(string $id): void
+{
+    if (!Acces::aRole('administrateur')) {
+        Acces::refuser();
+        return;
+    }
+    if (!Csrf::verifier($_POST['csrf'] ?? null)) {
+        Acces::refuser();
+        return;
+    }
+
+    try {
+        if (!$this->clientModel->forceDelete((int) $id)) {
+            $this->clientIntrouvable();
+            return;
+        }
+    } catch (RuntimeException $erreur) {
+        Flight::halt(409, $erreur->getMessage());
+        return;
+    } catch (PDOException) {
+        Flight::halt(409, 'Suppression impossible : ce client est lié à des devis ou des commandes.');
+        return;
+    }
+
+    Flight::redirect('/clients/supprimes');
 }
 
 /** Réservé aux gestionnaires. */

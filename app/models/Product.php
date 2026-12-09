@@ -78,13 +78,13 @@ class Product
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function countFiltered(array $params): int
+    public function countFiltered(array $params, bool $supprimes = false): int
     {
         $config = ConfigRecherche::depuis(self::class);
         [$where, $liaisons] = SearchHelper::construireWhere(
             $config,
             $params,
-            'p.date_suppression IS NULL'
+            $supprimes ? 'p.date_suppression IS NOT NULL' : 'p.date_suppression IS NULL'
         );
 
         $stmt = $this->db->prepare(
@@ -98,13 +98,13 @@ class Product
         return (int) $stmt->fetchColumn();
     }
 
-    public function getFiltered(array $params, int $limite, int $offset): array
+    public function getFiltered(array $params, int $limite, int $offset, bool $supprimes = false): array
     {
         $config = ConfigRecherche::depuis(self::class);
         [$where, $liaisons] = SearchHelper::construireWhere(
             $config,
             $params,
-            'p.date_suppression IS NULL'
+            $supprimes ? 'p.date_suppression IS NOT NULL' : 'p.date_suppression IS NULL'
         );
 
         $colonne = $config['tri'][$params['tri']]['colonne'];
@@ -291,5 +291,25 @@ public function update(int $id, array $donnees): bool
     $stmt = $this->db->prepare($sql);
 
     return $stmt->execute($donnees);
+}
+
+public function softDelete(int $id): bool
+{
+    $requete = $this->db->prepare(
+        "UPDATE produits
+         SET date_suppression = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+         WHERE id = :id AND date_suppression IS NULL"
+    );
+    $requete->execute(['id' => $id]);
+    return $requete->rowCount() === 1;
+}
+
+public function forceDelete(int $id): bool
+{
+    $requete = $this->db->prepare(
+        'DELETE FROM produits WHERE id = :id AND date_suppression IS NOT NULL'
+    );
+    $requete->execute(['id' => $id]);
+    return $requete->rowCount() === 1;
 }
 }

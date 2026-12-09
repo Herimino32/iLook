@@ -1,24 +1,29 @@
 
 <?php
-$estGestionnaire = isset($_SESSION['utilisateur']['role'])
-    && $_SESSION['utilisateur']['role'] === 'gestionnaire';
+$role = $_SESSION['utilisateur']['role'] ?? '';
+$estGestionnaire = $role === 'gestionnaire';
+$estAdministrateur = $role === 'administrateur';
+$afficherSupprimes = $afficherSupprimes ?? false;
 ?>
 
 <div class="container mt-4">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2>Catalogue des produits</h2>
+            <h2><?= $afficherSupprimes ? 'Produits supprimés' : 'Catalogue des produits' ?></h2>
             <p class="text-muted mb-0">
                 Consultez les produits disponibles dans notre catalogue.
             </p>
         </div>
-        <?php if ($estGestionnaire): ?>
+        <?php if ($estGestionnaire && !$afficherSupprimes): ?>
             <a href="/products/create" class="btn btn-primary">
                 Ajouter un produit
             </a>
         <?php endif; ?>
     </div>
+    <?php if ($estAdministrateur): ?>
+        <p><a href="<?= $afficherSupprimes ? '/products' : '/products/supprimes' ?>"><?= $afficherSupprimes ? 'Retour au catalogue actif' : 'Voir les produits supprimés' ?></a></p>
+    <?php endif; ?>
 
     <?php
     $urlBase = $configuration['url'];
@@ -33,7 +38,7 @@ $estGestionnaire = isset($_SESSION['utilisateur']['role'])
         <div class="alert alert-info">
             <?= $params['recherche'] !== '' || !empty($params['filtres'])
                 ? 'Aucun produit ne correspond aux critères sélectionnés.'
-                : 'Aucun produit n\'est disponible pour le moment.' ?>
+                : ($afficherSupprimes ? 'Aucun produit supprimé.' : 'Aucun produit n\'est disponible pour le moment.') ?>
         </div>
 
     <?php else: ?>
@@ -124,18 +129,25 @@ $estGestionnaire = isset($_SESSION['utilisateur']['role'])
                             </td>
 
                             <td>
-                                <a
-                                    href="/products/<?= (int) $produit['id'] ?>"
-                                    class="btn btn-sm btn-outline-primary"
-                                >
-                                    Détails
-                                </a>
-                                <?php if (($_SESSION['utilisateur']['role'] ?? '') === 'gestionnaire'): ?>
-    <a href="/products/<?= (int) $produit['id'] ?>/edit"
-       class="btn btn-warning">
-        Modifier le produit
-    </a>
-<?php endif; ?>
+                                <?php if (!$afficherSupprimes): ?>
+                                    <a href="/products/<?= (int) $produit['id'] ?>" class="btn btn-sm btn-outline-primary">Détails</a>
+                                    <?php if ($estGestionnaire): ?>
+                                        <a href="/products/<?= (int) $produit['id'] ?>/edit" class="btn btn-warning">Modifier le produit</a>
+                                        <?php
+                                        $action = '/products/' . (int) $produit['id'] . '/delete';
+                                        $message = 'Supprimer ce produit du catalogue ? Il restera conservé dans les devis et commandes existants.';
+                                        $libelle = 'Supprimer';
+                                        require __DIR__ . '/../components/delete_form.php';
+                                        ?>
+                                    <?php endif; ?>
+                                <?php elseif ($estAdministrateur): ?>
+                                    <?php
+                                    $action = '/products/' . (int) $produit['id'] . '/force-delete';
+                                    $message = 'Supprimer définitivement ce produit ? Cette action est irréversible.';
+                                    $libelle = 'Supprimer définitivement';
+                                    require __DIR__ . '/../components/delete_form.php';
+                                    ?>
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -143,6 +155,7 @@ $estGestionnaire = isset($_SESSION['utilisateur']['role'])
 
             </table>
         </div>
+        <?php include __DIR__ . '/../components/form_submit_guard.php'; ?>
 
         <?php require __DIR__ . '/../components/pagination.php'; ?>
 

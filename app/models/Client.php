@@ -42,6 +42,7 @@ class Client
                 date_naissance,
                 date_creation
             FROM clients
+            WHERE deleted_at IS NULL
             ORDER BY id DESC
         ";
 
@@ -196,7 +197,7 @@ public function getPaginated(int $limit, int $offset): array
 /**
  * Supprimer logiquement un client.
  */
-public function delete(int $id): void
+public function delete(int $id): bool
 {
     $sql = "
         UPDATE clients
@@ -207,13 +208,36 @@ public function delete(int $id): void
 
     $stmt = $this->db->prepare($sql);
     $stmt->execute(['id' => $id]);
+    return $stmt->rowCount() === 1;
 }
 
-public function countFiltered(array $params): int
+public function forceDelete(int $id): bool
+{
+    $requete = $this->db->prepare(
+        'SELECT utilisateur_id FROM clients WHERE id = :id AND deleted_at IS NOT NULL'
+    );
+    $requete->execute(['id' => $id]);
+    $utilisateurId = $requete->fetchColumn();
+    if ($utilisateurId === false) {
+        return false;
+    }
+    if ($utilisateurId !== null) {
+        throw new \RuntimeException('Le client est lié à un compte utilisateur et ne peut pas être supprimé définitivement.');
+    }
+
+    $requete = $this->db->prepare(
+        'DELETE FROM clients WHERE id = :id AND deleted_at IS NOT NULL'
+    );
+    $requete->execute(['id' => $id]);
+    return $requete->rowCount() === 1;
+}
+
+public function countFiltered(array $params, bool $supprimes = false): int
 {
     [$where, $liaisons] = SearchHelper::construireWhere(
         ConfigRecherche::depuis(self::class),
-        $params
+        $params,
+        $supprimes ? 'deleted_at IS NOT NULL' : 'deleted_at IS NULL'
     );
 
     $stmt = $this->db->prepare("SELECT COUNT(*) FROM clients $where");
@@ -222,10 +246,14 @@ public function countFiltered(array $params): int
     return (int) $stmt->fetchColumn();
 }
 
-public function getFiltered(array $params, int $limite, int $offset): array
+public function getFiltered(array $params, int $limite, int $offset, bool $supprimes = false): array
 {
     $config = ConfigRecherche::depuis(self::class);
-    [$where, $liaisons] = SearchHelper::construireWhere($config, $params);
+    [$where, $liaisons] = SearchHelper::construireWhere(
+        $config,
+        $params,
+        $supprimes ? 'deleted_at IS NOT NULL' : 'deleted_at IS NULL'
+    );
 
     $colonne = $config['tri'][$params['tri']]['colonne'];  // liste blanche
     $ordre   = $params['ordre'];                           // 'ASC' ou 'DESC'

@@ -29,5 +29,6 @@
 	<main>
 		<?= $contenu ?>
 	</main>
+	<?php include __DIR__ . '/components/form_submit_guard.php'; ?>
 </body>
 </html>
