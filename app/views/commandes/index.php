@@ -1,6 +1,8 @@
 <h1>Commandes</h1>
 <?php if ($peutCreer): ?>
-	<p><a href="/commandes/create">Créer une commande</a></p>
+	<p><a href="/commandes/create">Créer une commande directe (comptoir, sans devis)</a></p>
+<?php else: ?>
+	<p><a href="/devis/create">Demander un devis</a></p>
 <?php endif; ?>
 <?php if ($commandes === []): ?>
 	<p>Aucune commande à afficher.</p>

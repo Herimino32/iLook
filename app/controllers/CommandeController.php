@@ -20,12 +20,13 @@ class CommandeController
 	public function index(): void
 	{
 		$utilisateur = Acces::utilisateur();
-		$estGestionnaire = in_array($utilisateur['role'] ?? '', ['gestionnaire', 'administrateur'], true);
+		$estGestionnaire = ($utilisateur['role'] ?? '') === 'gestionnaire';
+		$peutVoirToutes = in_array($utilisateur['role'] ?? '', ['gestionnaire', 'administrateur'], true);
 		$this->afficher('commandes/index', [
 			'titre' => 'Commandes',
-			'commandes' => $this->commandes->lister($estGestionnaire ? null : (int) $utilisateur['id']),
+			'commandes' => $this->commandes->lister($peutVoirToutes ? null : (int) $utilisateur['id']),
 			'estGestionnaire' => $estGestionnaire,
-			'peutCreer' => $estGestionnaire || $this->commandes->clientAssocie((int) $utilisateur['id']) !== false,
+			'peutCreer' => $estGestionnaire,
 		]);
 	}
 
@@ -41,10 +42,11 @@ class CommandeController
 			return;
 		}
 		$utilisateur = Acces::utilisateur();
-		$gestionnaire = in_array($utilisateur['role'] ?? '', ['gestionnaire', 'administrateur'], true);
-		$clientId = $gestionnaire
-			? filter_var($_POST['client_id'] ?? null, FILTER_VALIDATE_INT)
-			: $this->commandes->clientAssocie((int) ($utilisateur['id'] ?? 0));
+		if (($utilisateur['role'] ?? '') !== 'gestionnaire') {
+			Acces::refuser();
+			return;
+		}
+		$clientId = filter_var($_POST['client_id'] ?? null, FILTER_VALIDATE_INT);
 		$lignes = $this->lignesPostees();
 		$erreurs = [];
 		if ($clientId === false || $clientId === null || $clientId <= 0) {
@@ -71,10 +73,11 @@ class CommandeController
 	public function show(string $id): void
 	{
 		$utilisateur = Acces::utilisateur();
-		$manager = in_array($utilisateur['role'] ?? '', ['gestionnaire', 'administrateur'], true);
-		$commande = $this->commandes->trouver((int) $id, $manager ? null : (int) $utilisateur['id']);
+		$manager = ($utilisateur['role'] ?? '') === 'gestionnaire';
+		$peutVoirToutes = in_array($utilisateur['role'] ?? '', ['gestionnaire', 'administrateur'], true);
+		$commande = $this->commandes->trouver((int) $id, $peutVoirToutes ? null : (int) $utilisateur['id']);
 		if ($commande === false) {
-			Flight::response()->status($manager ? 404 : 403);
+			Flight::response()->status($peutVoirToutes ? 404 : 403);
 			$this->afficher('errors/404', [
 				'titre' => 'Commande introuvable',
 				'message' => 'Cette commande est introuvable ou vous ne pouvez pas la consulter.',
@@ -86,7 +89,6 @@ class CommandeController
 		$this->afficher('commandes/show', [
 			'titre' => 'Commande ' . $commande['numero'],
 			'commande' => $commande,
-			'estProprietaire' => (int) $commande['utilisateur_id'] === (int) $utilisateur['id'],
 			'estGestionnaire' => $manager,
 			'produits' => $this->commandes->produits(),
 			'csrf' => Csrf::token(),
@@ -100,8 +102,12 @@ class CommandeController
 			Flight::halt(403, 'Session expirée. Veuillez réessayer.');
 			return;
 		}
+		if ((Acces::utilisateur()['role'] ?? '') !== 'gestionnaire') {
+			Acces::refuser();
+			return;
+		}
 		try {
-			$this->commandes->remplacerLignes((int) $id, (int) (Acces::utilisateur()['id'] ?? 0), $this->lignesPostees());
+			$this->commandes->remplacerLignes((int) $id, $this->lignesPostees());
 			$_SESSION['flash'] = 'Les lignes de la commande ont été mises à jour.';
 			Flight::redirect('/commandes/' . (int) $id);
 		} catch (Throwable) {
@@ -116,6 +122,10 @@ class CommandeController
 			Flight::halt(403, 'Session expirée. Veuillez réessayer.');
 			return;
 		}
+		if ((Acces::utilisateur()['role'] ?? '') !== 'gestionnaire') {
+			Acces::refuser();
+			return;
+		}
 		try {
 			$this->commandes->changerStatut((int) $id, (string) ($_POST['statut'] ?? ''));
 			$_SESSION['flash'] = 'Le statut de la commande a été mis à jour.';
@@ -128,7 +138,7 @@ class CommandeController
 	private function donneesFormulaire(array $erreurs = [], array $valeurs = []): array
 	{
 		$utilisateur = Acces::utilisateur();
-		$gestionnaire = in_array($utilisateur['role'] ?? '', ['gestionnaire', 'administrateur'], true);
+		$gestionnaire = ($utilisateur['role'] ?? '') === 'gestionnaire';
 		return [
 			'titre' => 'Nouvelle commande',
 			'clients' => $gestionnaire ? $this->commandes->clients() : [],
@@ -151,7 +161,7 @@ class CommandeController
 		$lignes = [];
 		foreach ($produits as $index => $produitId) {
 			$quantite = $quantites[$index] ?? '';
-			if ($produitId !== '' && $quantite !== '') {
+			if ($produitId !== '' || $quantite !== '') {
 				$lignes[] = ['produit_id' => $produitId, 'quantite' => $quantite];
 			}
 		}

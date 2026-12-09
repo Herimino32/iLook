@@ -105,7 +105,7 @@ class Commande
 		}
 	}
 
-	public function remplacerLignes(int $id, int $proprietaireId, array $lignes): void
+	public function remplacerLignes(int $id, array $lignes): void
 	{
 		if ($lignes === []) {
 			throw new RuntimeException('Une commande doit garder au moins une ligne.');
@@ -113,10 +113,9 @@ class Commande
 		$this->db->beginTransaction();
 		try {
 			$requete = $this->db->prepare(
-				"SELECT 1 FROM commandes c JOIN clients cl ON cl.id = c.client_id
-				WHERE c.id = :id AND cl.utilisateur_id = :proprietaire AND c.statut = 'en_attente'"
+				"SELECT 1 FROM commandes WHERE id = :id AND statut = 'en_attente'"
 			);
-			$requete->execute(['id' => $id, 'proprietaire' => $proprietaireId]);
+			$requete->execute(['id' => $id]);
 			if ($requete->fetchColumn() === false) {
 				throw new RuntimeException('Commande introuvable ou non modifiable.');
 			}
