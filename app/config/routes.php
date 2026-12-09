@@ -10,6 +10,7 @@ use app\middlewares\AuthMiddleware;
 use app\controllers\ProductController;
 use app\controllers\CommandeController;
 use app\controllers\DevisController;
+use app\controllers\ProfilController;
 /** 
  * @var Router $router 
  * @var Engine $app
@@ -83,7 +84,14 @@ $router->group('', function (Router $router) use ($app) {
 
 		// Détail public
 		$router->get('/@id:[0-9]+', [ProductController::class, 'show']);
+    $router->group('/profil', function (Router $router) {
+    $router->get('/', [ProfilController::class, 'index']);
+    $router->post('/', [ProfilController::class, 'modifier']);
 
+    $router->get('/mot-de-passe', [ProfilController::class, 'motDePasse']);
+    $router->post('/mot-de-passe', [ProfilController::class, 'modifierMotDePasse']);
+
+}, [new AuthMiddleware(['client', 'gestionnaire', 'administrateur'])]);
 
 
 		

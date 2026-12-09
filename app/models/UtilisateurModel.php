@@ -81,4 +81,85 @@ class UtilisateurModel
 			throw $erreur;
 		}
 	}
+	public function modifierProfil(int $id, string $nom, string $email): void
+{
+    $this->db->beginTransaction();
+
+    try {
+        $requete = $this->db->prepare(
+            'UPDATE utilisateurs
+             SET nom = :nom, email = :email
+             WHERE id = :id'
+        );
+
+        $requete->execute([
+            'nom' => $nom,
+            'email' => $email,
+            'id' => $id,
+        ]);
+
+        $requete = $this->db->prepare(
+            'UPDATE clients
+             SET email = :email
+             WHERE utilisateur_id = :id'
+        );
+
+        $requete->execute([
+            'email' => $email,
+            'id' => $id,
+        ]);
+
+        $this->db->commit();
+    } catch (Throwable $erreur) {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+
+        throw $erreur;
+    }
+}
+public function trouverHashParId(int $id): string|false
+{
+    $requete = $this->db->prepare(
+        'SELECT mot_de_passe_hash
+         FROM utilisateurs
+         WHERE id = :id
+         LIMIT 1'
+    );
+
+    $requete->execute(['id' => $id]);
+
+    $hash = $requete->fetchColumn();
+
+    return $hash === false ? false : $hash;
+}
+public function modifierMotDePasse(int $id, string $hash): void
+{
+    $requete = $this->db->prepare(
+        'UPDATE utilisateurs
+         SET mot_de_passe_hash = :hash
+         WHERE id = :id'
+    );
+
+    $requete->execute([
+        'hash' => $hash,
+        'id' => $id,
+    ]);
+}
+public function emailExistePourAutreUtilisateur(string $email, int $id): bool
+{
+    $requete = $this->db->prepare(
+        'SELECT 1
+         FROM utilisateurs
+         WHERE email = :email AND id != :id
+         LIMIT 1'
+    );
+
+    $requete->execute([
+        'email' => $email,
+        'id' => $id,
+    ]);
+
+    return $requete->fetchColumn() !== false;
+}
 }
