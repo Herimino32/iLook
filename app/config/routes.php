@@ -8,6 +8,7 @@ use app\controllers\ClientController;
 use app\controllers\AuthController;
 use app\middlewares\AuthMiddleware;
 use app\controllers\ProductController;
+use app\controllers\CommandeController;
 /** 
  * @var Router $router 
  * @var Engine $app
@@ -25,6 +26,14 @@ $router->group('', function (Router $router) use ($app) {
 	$router->group('', function (Router $router) {
 		$router->post('/deconnexion', [AuthController::class, 'logout']);
 	}, [new AuthMiddleware()]);
+	$router->group('/commandes', function (Router $router) {
+		$router->get('/', [CommandeController::class, 'index']);
+		$router->get('/create', [CommandeController::class, 'create']);
+		$router->post('/', [CommandeController::class, 'store']);
+		$router->post('/@id:[0-9]+/lignes', [CommandeController::class, 'updateLines']);
+		$router->post('/@id:[0-9]+/statut', [CommandeController::class, 'changerStatut']);
+		$router->get('/@id:[0-9]+', [CommandeController::class, 'show']);
+	}, [new AuthMiddleware(['client', 'gestionnaire', 'administrateur'])]);
 
 	$router->group('/clients', function (Router $router) {
 		// Les routes statiques et d'édition précèdent la route avec identifiant.

@@ -110,6 +110,7 @@ CREATE TABLE IF NOT EXISTS commandes (
     client_id     INTEGER NOT NULL,
     devis_id        INTEGER UNIQUE,
     utilisateur_id         INTEGER,
+    -- Correspondance : en_attente=draft, confirmee=validated, terminee=delivered, annulee=cancelled.
     statut          TEXT NOT NULL DEFAULT 'en_attente'
                     CHECK (statut IN ('en_attente', 'confirmee', 'terminee', 'annulee')),
     montant_remise INTEGER NOT NULL DEFAULT 0 CHECK (montant_remise >= 0),
@@ -178,6 +179,41 @@ WHEN NEW.statut IN ('confirmee', 'terminee')
  AND NOT EXISTS (SELECT 1 FROM lignes_commande WHERE commande_id = NEW.id)
 BEGIN
     SELECT RAISE(ABORT, 'Une commande doit contenir au moins une ligne avant confirmation.');
+END;
+
+-- Les changements de statut suivent le cycle de vie d'une commande.
+CREATE TRIGGER IF NOT EXISTS trg_order_status_transition
+BEFORE UPDATE OF statut ON commandes
+WHEN NEW.statut <> OLD.statut
+ AND NOT (
+     (OLD.statut = 'en_attente' AND NEW.statut IN ('confirmee', 'annulee'))
+  OR (OLD.statut = 'confirmee' AND NEW.statut IN ('terminee', 'annulee'))
+ )
+BEGIN
+    SELECT RAISE(ABORT, 'Changement de statut de commande invalide.');
+END;
+
+-- Les lignes ne sont modifiables que tant que la commande est en attente.
+CREATE TRIGGER IF NOT EXISTS trg_order_line_pending_insert
+BEFORE INSERT ON lignes_commande
+WHEN (SELECT statut FROM commandes WHERE id = NEW.commande_id) <> 'en_attente'
+BEGIN
+    SELECT RAISE(ABORT, 'Les lignes d’une commande non modifiable ne peuvent pas changer.');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_order_line_pending_update
+BEFORE UPDATE ON lignes_commande
+WHEN (SELECT statut FROM commandes WHERE id = OLD.commande_id) <> 'en_attente'
+  OR (SELECT statut FROM commandes WHERE id = NEW.commande_id) <> 'en_attente'
+BEGIN
+    SELECT RAISE(ABORT, 'Les lignes d’une commande non modifiable ne peuvent pas changer.');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_order_line_pending_delete
+BEFORE DELETE ON lignes_commande
+WHEN (SELECT statut FROM commandes WHERE id = OLD.commande_id) <> 'en_attente'
+BEGIN
+    SELECT RAISE(ABORT, 'Les lignes d’une commande non modifiable ne peuvent pas changer.');
 END;
 
 -- Le client d'une commande issue d'un devis doit être le même que celui du devis.

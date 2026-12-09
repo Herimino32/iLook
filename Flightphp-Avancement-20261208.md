@@ -10,8 +10,8 @@
 |---|---|
 | Membre 1 (user git) |Hasiman |
 | ETU 1 (numéro étudiant du membre 1) |ETU004359 |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
+| Membre 2 (user git) | Herimino32! |
+| ETU 2 (numéro étudiant du membre 2) | ETU004362 |
 | Contexte choisi (gargote, papeterie, autre) |optique |
 | Nom du projet | iLook |
 | Adresse du dépôt Git |https://github.com/Herimino32/iLook.git |
@@ -36,8 +36,8 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | En cours | … |
-| 2 | Commandes et lignes de commande | À faire | … |
+| 1 | Produits et catégories | Terminé | 12/08/2026 |
+| 2 | Commandes et lignes de commande | Terminé | 09/12/2026 |
 | 3 | Tri, recherche et filtres | À faire | … |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
@@ -69,22 +69,24 @@ Chaque produit est associé à une catégorie grâce à une clé étrangère (ca
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 09/12/2026 | ETU004362 |
+| Création d'une commande avec plusieurs lignes | [x] | 09/12/2026 | ETU004362 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 09/12/2026 | ETU004362 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 09/12/2026 | ETU004362 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 09/12/2026 | ETU004362 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 09/12/2026 | ETU004362 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 09/12/2026 | ETU004362 |
+| Annulation d'une commande par le gestionnaire | [x] | 09/12/2026 | ETU004362 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+À la création d’une ligne, le prix courant du produit est copié dans `prix_unitaire`.
+Le total est recalculé automatiquement par SQLite : somme des quantités multipliées par leur prix, moins la remise.
+Le prix copié garde le montant historique même si le prix du produit change ensuite.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Test CLI sur une base temporaire : un autre utilisateur ne récupère pas la commande et sa tentative de modification est refusée. Les contrôles HTTP restent à faire manuellement.
 
 ---
 
@@ -223,7 +225,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Étape 2 | Assistant IA | Mise en place des commandes, lignes et protections d’accès | `php -l` et script CLI sur base temporaire | Relecture du code et ajustements avant validation |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
