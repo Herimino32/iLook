@@ -1,10 +1,20 @@
 <div class="container mt-4">
+    <?php
+    $role = $_SESSION['utilisateur']['role'] ?? '';
+    $estGestionnaire = $role === 'gestionnaire';
+    $estAdministrateur = $role === 'administrateur';
+    $afficherSupprimes = $afficherSupprimes ?? false;
+    ?>
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Liste des clients</h1>
-        <?php if (($_SESSION['utilisateur']['role'] ?? '') === 'gestionnaire'): ?>
+        <h1><?= $afficherSupprimes ? 'Clients supprimés' : 'Liste des clients' ?></h1>
+        <?php if ($estGestionnaire && !$afficherSupprimes): ?>
             <a href="/clients/create" class="btn btn-primary">Ajouter un client</a>
         <?php endif; ?>
     </div>
+    <?php if ($estAdministrateur): ?>
+        <p><a href="<?= $afficherSupprimes ? '/clients' : '/clients/supprimes' ?>"><?= $afficherSupprimes ? 'Retour aux clients actifs' : 'Voir les clients supprimés' ?></a></p>
+    <?php endif; ?>
+    <?php include __DIR__ . '/../components/form_submit_guard.php'; ?>
 
     <?php
     $urlBase = $configuration['url'];
@@ -15,7 +25,7 @@
     <?php require __DIR__ . '/../components/filter.php'; ?>
 
     <?php if (empty($clients)): ?>
-        <div class="alert alert-info">Aucun client enregistré.</div>
+        <div class="alert alert-info"><?= $afficherSupprimes ? 'Aucun client supprimé.' : 'Aucun client enregistré.' ?></div>
     <?php else: ?>
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle">
@@ -50,17 +60,25 @@
                             <td><?= htmlspecialchars($client['telephone'] ?? '') ?></td>
                             <td><?= htmlspecialchars($client['email'] ?? '') ?></td>
                             <td>
-                                <a href="/clients/<?= (int) $client['id'] ?>" class="btn btn-sm btn-outline-primary">
-                                    Détail
-                                </a>
-                                <a href="/clients/<?= (int) $client['id'] ?>/edit" class="btn btn-sm btn-outline-secondary">
-                                    Modifier
-                                </a>
-                                <?php
-                                $action = '/clients/' . (int) $client['id'] . '/delete';
-                                $message = 'Voulez-vous vraiment supprimer ce client ?';
-                                require __DIR__ . '/../components/delete_form.php';
-                                ?>
+                                <?php if (!$afficherSupprimes): ?>
+                                    <a href="/clients/<?= (int) $client['id'] ?>" class="btn btn-sm btn-outline-primary">Détail</a>
+                                    <?php if ($estGestionnaire): ?>
+                                        <a href="/clients/<?= (int) $client['id'] ?>/edit" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                                        <?php
+                                        $action = '/clients/' . (int) $client['id'] . '/delete';
+                                        $message = 'Voulez-vous vraiment supprimer ce client ? Ses devis et commandes resteront conservés.';
+                                        $libelle = 'Supprimer';
+                                        require __DIR__ . '/../components/delete_form.php';
+                                        ?>
+                                    <?php endif; ?>
+                                <?php elseif ($estAdministrateur): ?>
+                                    <?php
+                                    $action = '/clients/' . (int) $client['id'] . '/force-delete';
+                                    $message = 'Supprimer définitivement ce client ? Cette action est irréversible.';
+                                    $libelle = 'Supprimer définitivement';
+                                    require __DIR__ . '/../components/delete_form.php';
+                                    ?>
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

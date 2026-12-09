@@ -38,9 +38,9 @@
 |---|---|---|---|
 | 1 | Produits et catégories | Terminé | 12/08/2026 |
 | 2 | Commandes et lignes de commande | Terminé | 09/12/2026 |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 3 | Tri, recherche et filtres | Termine | 08/12/2026 |
+| 4 | Formulaires complets | Terminé | 09/12/2026 |
+| 5 | Suppression logique et suppression définitive | Terminé | 09/12/2026 |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
@@ -114,29 +114,40 @@ construireWhere prépare les conditions SQL; countFiltered et getFiltered appliq
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné (hors connexion)
+- [x] Saisie conservée après une erreur (hors connexion ; les mots de passe ne sont jamais réaffichés)
+- [x] Protection contre le double envoi (boutons désactivés après soumission)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Inscription | Prénom et nom obligatoires (100 caractères max.) ; e-mail obligatoire, valide et limité à 150 caractères ; mot de passe de 8 à 72 octets ; confirmation identique ; e-mail unique. | Message dédié affiché près de chaque champ ; prénom, nom et e-mail conservés après erreur. Les mots de passe ne sont pas réaffichés. |
+| Connexion | E-mail et mot de passe obligatoires ; vérification des identifiants. | « E-mail ou mot de passe incorrect. » et erreur CSRF affichées en alerte en haut ; l'e-mail reste conservé, le mot de passe n'est pas réaffiché. Le formulaire de connexion est exclu des changements d'affichage local et de conservation. |
+| Création/modification d'un client | Prénom et nom obligatoires (100 caractères max.) ; téléphone ou e-mail obligatoire ; e-mail valide si fourni ; date de naissance au format `AAAA-MM-JJ` et non future. | Erreurs associées au champ concerné ; les autres valeurs saisies sont conservées. |
+| Création/modification d'un produit | Référence et nom obligatoires ; catégorie existante ; prix d'achat, prix de vente et stock entiers positifs ou nuls ; genre parmi les valeurs autorisées ; référence unique. | Erreurs affichées sous le champ correspondant ; valeurs saisies conservées. |
+| Demande de devis | Session avec le rôle client et profil client associé ; la note est facultative. | Erreur de profil ou d'enregistrement affichée en alerte ; note conservée. |
+| Préparation/envoi d'un devis | Statut brouillon ou envoyé ; remise entière positive ou nulle ; date facultative, valide et non passée ; lignes avec produits actifs et quantités entières positives ; au moins une ligne pour envoyer. | Erreurs affichées auprès des lignes, de la remise, de la validité ou de l'action ; valeurs saisies conservées. |
+| Acceptation/refus d'un devis | Décision limitée à accepter/refuser ; devis envoyé, appartenant au client connecté et non expiré pour acceptation. | Décision invalide, devis non traitable ou devis expiré affiché près des boutons de décision. |
+| Création d'une commande directe | Réservée au gestionnaire ; client valide sélectionné ; au moins une ligne ; produits actifs et quantités entières positives. | Erreurs affichées près du client ou de la ligne concernée ; client et lignes conservés. |
+| Modification des lignes d'une commande | Réservée au gestionnaire ; commande en attente ; au moins une ligne avec produit actif et quantité entière positive. | Erreurs affichées près du produit ou de la quantité concernés ; lignes saisies conservées. |
+| Changement de statut d'une commande | Réservé au gestionnaire ; statut parmi les transitions autorisées par le modèle et le schéma. | Erreur affichée près du champ de statut ; valeur soumise conservée. |
+| Suppression d'un client / déconnexion | Jeton CSRF valide ; suppression réservée au gestionnaire et client existant ; déconnexion réservée à l'utilisateur connecté. | Refus HTTP 403 pour l'action non autorisée ou jeton invalide ; confirmation de suppression compatible avec la CSP. Les soumissions POST sont protégées contre les doubles envois. |
+| Recherche et filtres (GET) | Tri sur liste blanche ; ordre ascendant/descendant ; filtres de catégories autorisées et dates au format `AAAA-MM-JJ`. | Valeurs hors liste ignorées ou remplacées par les valeurs par défaut ; message de liste vide si aucun résultat. |
 
 ---
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ de suppression logique présent sur les entités concernées (`clients.deleted_at`, `produits.date_suppression`)
+- [x] La suppression normale remplit la date de suppression au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées par défaut
+- [x] Suppression définitive réservée à l'administrateur et possible seulement après suppression logique
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+La suppression logique d’un client ou d’un produit conserve la ligne et toutes ses références historiques. La suppression définitive est réservée à l’administrateur et n’est possible que depuis la liste des éléments supprimés. Les clés étrangères en `ON DELETE RESTRICT` bloquent l’effacement d’un client encore lié à un devis ou une commande, et d’un produit utilisé dans une ligne de devis ou de commande. Un client lié à un compte utilisateur est également conservé pour ne pas laisser un compte client sans profil. Cette règle privilégie la cohérence et l’historique des ventes plutôt qu’une suppression en cascade.
 
 ---
 
@@ -230,6 +241,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | Étape 2 | Assistant IA | Mise en place des commandes, lignes et protections d’accès | `php -l` et script CLI sur base temporaire | Relecture du code et ajustements avant validation |
+| Étape 4 | Assistant IA | Correction des formulaires : erreurs locales, conservation des saisies et anti-double-envoi | `php -l` sur les fichiers PHP modifiés, `git diff --check` et rendu CLI des erreurs/saisies des devis et commandes | Erreurs affichées près des champs, valeurs conservées (hors connexion et mots de passe), protection POST compatible CSP ajoutée aux formulaires rendus sans layout ; critères vérifiés et cochés |
+| Étape 5 | Assistant IA | Mise en place de la suppression logique, archive administrateur et suppression définitive contrôlée | `php -l`, `git diff --check` et tests SQLite en mémoire des suppressions, filtres et clés étrangères | Les lignes liées restent protégées ; listes, routes, règles métier et justification documentées |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
