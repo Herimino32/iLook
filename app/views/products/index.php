@@ -13,28 +13,6 @@ $estGestionnaire = isset($_SESSION['utilisateur']['role'])
                 Consultez les produits disponibles dans notre catalogue.
             </p>
         </div>
-        <?php
-$urlBase = '/clients';
-$placeholder = 'Nom, prénom, téléphone ou email...';
-
-require __DIR__ . '/../components/search.php';
-?>
-<?php
-
-$configurationFiltres = [
-    'date_debut' => [
-        'libelle' => 'Date de début',
-        'type' => 'date'
-    ],
-    'date_fin' => [
-        'libelle' => 'Date de fin',
-        'type' => 'date'
-    ]
-];
-
-require __DIR__ . '/../components/filter.php';
-?>
-
         <?php if ($estGestionnaire): ?>
             <a href="/products/create" class="btn btn-primary">
                 Ajouter un produit
@@ -42,10 +20,20 @@ require __DIR__ . '/../components/filter.php';
         <?php endif; ?>
     </div>
 
+    <?php
+    $urlBase = $configuration['url'];
+    $placeholder = $configuration['placeholder'];
+    require __DIR__ . '/../components/search.php';
+    ?>
+
+    <?php require __DIR__ . '/../components/filter.php'; ?>
+
     <?php if (empty($produits)): ?>
 
         <div class="alert alert-info">
-            Aucun produit n'est disponible pour le moment.
+            <?= $params['recherche'] !== '' || !empty($params['filtres'])
+                ? 'Aucun produit ne correspond aux critères sélectionnés.'
+                : 'Aucun produit n\'est disponible pour le moment.' ?>
         </div>
 
     <?php else: ?>
@@ -55,11 +43,41 @@ require __DIR__ . '/../components/filter.php';
 
                 <thead class="table-dark">
                     <tr>
-                        <th>Référence</th>
-                        <th>Produit</th>
-                        <th>Catégorie</th>
-                        <th>Prix de vente</th>
-                        <th>Stock</th>
+                        <th>
+                            <?php
+                            $libelle = 'Référence';
+                            $cleTri = 'reference';
+                            require __DIR__ . '/../components/sortable-column.php';
+                            ?>
+                        </th>
+                        <th>
+                            <?php
+                            $libelle = 'Produit';
+                            $cleTri = 'nom';
+                            require __DIR__ . '/../components/sortable-column.php';
+                            ?>
+                        </th>
+                        <th>
+                            <?php
+                            $libelle = 'Catégorie';
+                            $cleTri = 'categorie';
+                            require __DIR__ . '/../components/sortable-column.php';
+                            ?>
+                        </th>
+                        <th>
+                            <?php
+                            $libelle = 'Prix de vente';
+                            $cleTri = 'prix';
+                            require __DIR__ . '/../components/sortable-column.php';
+                            ?>
+                        </th>
+                        <th>
+                            <?php
+                            $libelle = 'Stock';
+                            $cleTri = 'stock';
+                            require __DIR__ . '/../components/sortable-column.php';
+                            ?>
+                        </th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -125,6 +143,13 @@ require __DIR__ . '/../components/filter.php';
 
             </table>
         </div>
+
+        <?php require __DIR__ . '/../components/pagination.php'; ?>
+
+        <p class="text-center">
+            Page <?= (int) $page ?> sur <?= (int) $totalPages ?>
+            — <?= (int) $totalProduits ?> produit(s)
+        </p>
 
     <?php endif; ?>
 

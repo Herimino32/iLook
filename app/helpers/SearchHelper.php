@@ -107,9 +107,13 @@ class SearchHelper
      * Construit la clause WHERE et ses paramètres liés.
      * @return array{0: string, 1: array<string, string>}
      */
-    public static function construireWhere(array $config, array $params): array
+    public static function construireWhere(
+        array $config,
+        array $params,
+        string $conditionInitiale = ''
+    ): array
     {
-        $conditions = [];
+        $conditions = $conditionInitiale === '' ? [] : [$conditionInitiale];
         $liaisons   = [];
 
         // Recherche textuelle : OR sur toutes les colonnes déclarées
