@@ -155,19 +155,37 @@ La suppression logique d’un client ou d’un produit conserve la ligne et tout
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | 09/12/2026 | ETU4362 |
-| Chiffre d'affaires | [ ] | 09/12/2026 | ETU4362|
-| Commandes en attente | [ ] | 09/12/2026 |ETU4362 |
-| Choix de la période | [ ] | 09/12/2026 | ETU4362 |
-| Graphique d'évolution adapté à la donnée | [ ] | 09/12/2026 | ETU4362 |
-| Totaux identiques à ceux des listes | [ ] | 09/12/2026 | ETU4362 |
+| Commandes du jour | [ok] | 09/12/2026 | ETU4362 |
+| Chiffre d'affaires | [ok] | 09/12/2026 | ETU4362|
+| Commandes en attente | [ok] | 09/12/2026 |ETU4362 |
+| Choix de la période | [ok] | 09/12/2026 | ETU4362 |
+| Graphique d'évolution adapté à la donnée | [ok] | 09/12/2026 | ETU4362 |
+| Totaux identiques à ceux des listes | [ok] | 09/12/2026 | ETU4362 |
 
 **Type de graphique choisi et justification :** …
-
+Deux graphiques en SVG générés par PHP, sans Chart.js : la CSP du projet bloque les scripts externes, et le SVG marche hors ligne. Une courbe pour le chiffre d'affaires par jour, car c'est une donnée qui évolue dans le temps ; les jours sans vente sont à zéro, et on regroupe par mois au-delà de 62 jours (seuil choisi par le binôme). Des barres pour les 5 marques les plus vendues, car on compare des catégories ; en quantités et non en montants pour ne pas mélanger des prix différents. Les valeurs sont écrites et un tableau « Voir les données » complète chaque graphique.
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+-- Série du chiffre d'affaires (TableauDeBord::SQL_SERIE_CA)
+-- Commandes confirmées et terminées de la période ; jour local = UTC + 3 h (Madagascar)
+WITH commandes_periode AS (
+  SELECT date(date_creation, '+3 hours') AS jour_local, total
+  FROM commandes
+  WHERE statut IN ('confirmee', 'terminee')
+    AND date_creation >= :debut_utc
+    AND date_creation < :fin_utc
+)
+SELECT CASE WHEN :par_mois = 1 THEN substr(jour_local, 1, 7) ELSE jour_local END AS periode,
+  SUM(total) AS chiffre_affaires
+FROM commandes_periode
+GROUP BY periode
+ORDER BY periode;
+
+-- Carte « Chiffre d'affaires » (même règle, total de la période)
+SELECT COALESCE(SUM(total), 0) FROM commandes
+WHERE statut IN ('confirmee', 'terminee')
+  AND date_creation >= :debut AND date_creation < :fin;
 ```
 
 ---
