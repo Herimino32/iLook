@@ -3,6 +3,9 @@
 $valeursProduits = isset($valeurs['produit_id']) && is_array($valeurs['produit_id']) ? $valeurs['produit_id'] : [];
 $valeursQuantites = isset($valeurs['quantite']) && is_array($valeurs['quantite']) ? $valeurs['quantite'] : [];
 $valeurClient = isset($valeurs['client_id']) && is_scalar($valeurs['client_id']) ? (string) $valeurs['client_id'] : '';
+$erreurPour = static function (string $champ) use ($erreurs): string {
+	return isset($erreurs[$champ]) && is_string($erreurs[$champ]) ? $erreurs[$champ] : '';
+};
 foreach ($valeursProduits as $index => $valeur) {
 	if (!is_scalar($valeur)) {
 		$valeursProduits[$index] = '';
@@ -16,7 +19,7 @@ foreach ($valeursQuantites as $index => $valeur) {
 $nombreLignes = max(count($valeursProduits), count($valeursQuantites), 1);
 ?>
 <?php if ($erreurs !== []): ?>
-	<div role="alert"><ul><?php foreach ($erreurs as $erreur): ?><li><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></li><?php endforeach; ?></ul></div>
+	<div role="alert"><ul><?php foreach ($erreurs as $erreur): ?><li><?= htmlspecialchars((string) $erreur, ENT_QUOTES, 'UTF-8') ?></li><?php endforeach; ?></ul></div>
 <?php endif; ?>
 <?php if (!$estGestionnaire && $clientAssocie === false): ?>
 	<p role="alert">Aucun profil client n’est associé à votre compte.</p>
@@ -27,13 +30,15 @@ $nombreLignes = max(count($valeursProduits), count($valeursQuantites), 1);
 		<input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
 		<?php if ($estGestionnaire): ?>
 			<label for="client_id">Client</label>
-			<select id="client_id" name="client_id" required>
+			<select id="client_id" name="client_id" required <?= $erreurPour('client_id') !== '' ? 'aria-invalid="true" aria-describedby="erreur-client_id"' : '' ?>>
 				<option value="">Choisir un client</option>
 				<?php foreach ($clients as $client): ?>
 				<option value="<?= (int) $client['id'] ?>" <?= $valeurClient === (string) $client['id'] ? 'selected' : '' ?>><?= htmlspecialchars($client['prenom'] . ' ' . $client['nom_famille'], ENT_QUOTES, 'UTF-8') ?></option>
 				<?php endforeach; ?>
 			</select>
+			<?php if ($erreurPour('client_id') !== ''): ?><p id="erreur-client_id" role="alert"><?= htmlspecialchars($erreurPour('client_id'), ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 		<?php endif; ?>
+		<?php if ($erreurPour('lignes') !== ''): ?><p id="erreur-lignes" role="alert"><?= htmlspecialchars($erreurPour('lignes'), ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 		<table id="lignes-commande">
 			<thead><tr><th>Produit</th><th>Quantité</th><th></th></tr></thead>
 			<tbody>
@@ -41,16 +46,18 @@ $nombreLignes = max(count($valeursProduits), count($valeursQuantites), 1);
 				<tr>
 					<td>
 						<label for="produit_<?= $i ?>">Produit <?= $i + 1 ?></label>
-						<select id="produit_<?= $i ?>" name="produit_id[]" <?= $i === 0 ? 'required' : '' ?>>
+						<select id="produit_<?= $i ?>" name="produit_id[]" <?= $i === 0 ? 'required' : '' ?> <?= $erreurPour('produit_id_' . $i) !== '' ? 'aria-invalid="true" aria-describedby="erreur-produit_' . $i . '"' : '' ?>>
 							<option value="">Choisir un produit</option>
 							<?php foreach ($produits as $produit): ?>
 								<option value="<?= (int) $produit['id'] ?>" <?= (string) ($valeursProduits[$i] ?? '') === (string) $produit['id'] ? 'selected' : '' ?>><?= htmlspecialchars($produit['nom'] . ' — ' . number_format((int) $produit['prix_vente'], 0, ',', ' ') . ' Ar', ENT_QUOTES, 'UTF-8') ?></option>
 							<?php endforeach; ?>
 						</select>
+						<?php if ($erreurPour('produit_id_' . $i) !== ''): ?><small id="erreur-produit_<?= $i ?>" role="alert"><?= htmlspecialchars($erreurPour('produit_id_' . $i), ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
 					</td>
 					<td>
 						<label for="quantite_<?= $i ?>">Quantité</label>
-						<input id="quantite_<?= $i ?>" type="number" name="quantite[]" min="1" value="<?= htmlspecialchars((string) ($valeursQuantites[$i] ?? ($i === 0 ? '1' : '')), ENT_QUOTES, 'UTF-8') ?>" <?= $i === 0 ? 'required' : '' ?>>
+						<input id="quantite_<?= $i ?>" type="number" name="quantite[]" min="1" value="<?= htmlspecialchars((string) ($valeursQuantites[$i] ?? ($i === 0 ? '1' : '')), ENT_QUOTES, 'UTF-8') ?>" <?= $i === 0 ? 'required' : '' ?> <?= $erreurPour('quantite_' . $i) !== '' ? 'aria-invalid="true" aria-describedby="erreur-quantite_' . $i . '"' : '' ?>>
+						<?php if ($erreurPour('quantite_' . $i) !== ''): ?><small id="erreur-quantite_<?= $i ?>" role="alert"><?= htmlspecialchars($erreurPour('quantite_' . $i), ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
 					</td>
 					<td><button type="button" class="supprimer-ligne">Supprimer</button></td>
 				</tr>

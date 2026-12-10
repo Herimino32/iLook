@@ -6,8 +6,10 @@ use app\models\Product;
 use flight\Engine;
 use Flight;
 use app\utils\Csrf;
+use app\utils\Acces;
 use app\helpers\ConfigRecherche;
 use app\helpers\SearchHelper;
+use PDOException;
 
 class ProductController
 {
@@ -25,26 +27,43 @@ class ProductController
      */
     public function index(): void
     {
+        $this->afficherCatalogue(false);
+    }
+
+    public function supprimes(): void
+    {
+        if (!Acces::aRole('administrateur')) {
+            Acces::refuser();
+            return;
+        }
+        $this->afficherCatalogue(true);
+    }
+
+    private function afficherCatalogue(bool $supprimes): void
+    {
+        $configuration = $this->configurationRecherche;
+        $configuration['url'] = $supprimes ? '/products/supprimes' : '/products';
         $optionsCategories = [];
         foreach ($this->productModel->getCategories() as $categorie) {
             $optionsCategories[(string) $categorie['id']] = $categorie['nom'];
         }
-        $this->configurationRecherche['filtres']['categorie_id']['options'] = $optionsCategories;
+        $configuration['filtres']['categorie_id']['options'] = $optionsCategories;
 
-        $params = SearchHelper::getParams($_GET, $this->configurationRecherche);
+        $params = SearchHelper::getParams($_GET, $configuration);
 
         $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
         $page = ($page !== false && $page > 0) ? $page : 1;
 
         $limite = 10;
-        $total = $this->productModel->countFiltered($params);
+        $total = $this->productModel->countFiltered($params, $supprimes);
         $nombrePages = (int) ceil($total / $limite);
         $page = $nombrePages > 0 ? min($page, $nombrePages) : 1;
 
         $produits = $this->productModel->getFiltered(
             $params,
             $limite,
-            ($page - 1) * $limite
+            ($page - 1) * $limite,
+            $supprimes
         );
 
         \Flight::render('products/index', [
@@ -53,7 +72,60 @@ class ProductController
             'totalPages' => $nombrePages,
             'totalProduits' => $total,
             'params' => $params,
-            'configuration' => $this->configurationRecherche,
+            'configuration' => $configuration,
+            'csrf' => Csrf::token(),
+            'afficherSupprimes' => $supprimes,
+        ]);
+    }
+
+    public function delete(string $id): void
+    {
+        if (!Csrf::verifier($_POST['csrf'] ?? null)) {
+            Flight::halt(403, 'Jeton CSRF invalide.');
+            return;
+        }
+        if (!Acces::aRole('gestionnaire')) {
+            Acces::refuser();
+            return;
+        }
+        if ((int) $id <= 0 || !$this->productModel->softDelete((int) $id)) {
+            $this->produitIntrouvable();
+            return;
+        }
+        Flight::redirect('/products');
+    }
+
+    public function forceDelete(string $id): void
+    {
+        if (!Csrf::verifier($_POST['csrf'] ?? null)) {
+            Flight::halt(403, 'Jeton CSRF invalide.');
+            return;
+        }
+        if (!Acces::aRole('administrateur')) {
+            Acces::refuser();
+            return;
+        }
+
+        try {
+            if (!$this->productModel->forceDelete((int) $id)) {
+                $this->produitIntrouvable();
+                return;
+            }
+        } catch (PDOException) {
+            Flight::halt(409, 'Suppression impossible : ce produit est utilisé dans un devis ou une commande.');
+            return;
+        }
+        Flight::redirect('/products/supprimes');
+    }
+
+    private function produitIntrouvable(): void
+    {
+        Flight::response()->status(404);
+        Flight::render('errors/404', [
+            'titre' => 'Produit introuvable',
+            'message' => 'Le produit recherché n’existe pas ou a déjà été supprimé.',
+            'urlRetour' => '/products',
+            'texteRetour' => 'Retour au catalogue',
         ]);
     }
 
@@ -105,32 +177,36 @@ public function create(): void
 }
 private function validerDonnees(array $post, ?int $id = null): array
 {
+    $texte = static function (string $champ) use ($post): string {
+        $valeur = $post[$champ] ?? '';
+        return is_scalar($valeur) ? trim((string) $valeur) : '';
+    };
     $donnees = [
-        'reference' => trim($post['reference'] ?? ''),
-        'nom' => trim($post['nom'] ?? ''),
-        'categorie_id' => $post['categorie_id'] ?? '',
-        'marque' => trim($post['marque'] ?? ''),
-        'modele' => trim($post['modele'] ?? ''),
-        'description' => trim($post['description'] ?? ''),
-        'matiere' => trim($post['matiere'] ?? ''),
-        'couleur' => trim($post['couleur'] ?? ''),
-        'taille' => trim($post['taille'] ?? ''),
-        'genre' => $post['genre'] ?? '',
-        'prix_achat' => $post['prix_achat'] ?? '',
-        'prix_vente' => $post['prix_vente'] ?? '',
-        'stock' => $post['stock'] ?? '',
+        'reference' => $texte('reference'),
+        'nom' => $texte('nom'),
+        'categorie_id' => $texte('categorie_id'),
+        'marque' => $texte('marque'),
+        'modele' => $texte('modele'),
+        'description' => $texte('description'),
+        'matiere' => $texte('matiere'),
+        'couleur' => $texte('couleur'),
+        'taille' => $texte('taille'),
+        'genre' => $texte('genre'),
+        'prix_achat' => $texte('prix_achat'),
+        'prix_vente' => $texte('prix_vente'),
+        'stock' => $texte('stock'),
     ];
 
     $erreurs = [];
 
     if ($donnees['reference'] === '') {
-        $erreurs[] = 'La référence est obligatoire.';
+        $erreurs['reference'] = 'La référence est obligatoire.';
     } elseif ($this->productModel->referenceExiste($donnees['reference'], $id)) {
-        $erreurs[] = 'Cette référence existe déjà.';
+        $erreurs['reference'] = 'Cette référence existe déjà.';
     }
 
     if ($donnees['nom'] === '') {
-        $erreurs[] = 'Le nom du produit est obligatoire.';
+        $erreurs['nom'] = 'Le nom du produit est obligatoire.';
     }
 
     $categorieId = filter_var(
@@ -140,14 +216,14 @@ private function validerDonnees(array $post, ?int $id = null): array
 
     if ($categorieId === false || $categorieId <= 0 ||
         !$this->productModel->categorieExiste($categorieId)) {
-        $erreurs[] = 'Veuillez sélectionner une catégorie valide.';
+        $erreurs['categorie_id'] = 'Veuillez sélectionner une catégorie valide.';
     }
 
     foreach (['prix_achat', 'prix_vente', 'stock'] as $champ) {
         $valeur = filter_var($donnees[$champ], FILTER_VALIDATE_INT);
 
         if ($valeur === false || $valeur < 0) {
-            $erreurs[] = "Le champ $champ doit être un entier positif ou nul.";
+            $erreurs[$champ] = 'Ce champ doit être un entier positif ou nul.';
         } else {
             $donnees[$champ] = $valeur;
         }
@@ -157,7 +233,7 @@ private function validerDonnees(array $post, ?int $id = null): array
 
     if ($donnees['genre'] !== '' &&
         !in_array($donnees['genre'], $genresAutorises, true)) {
-        $erreurs[] = 'Le genre sélectionné est invalide.';
+        $erreurs['genre'] = 'Le genre sélectionné est invalide.';
     }
 
     // Conversion des champs facultatifs vides en NULL.
@@ -186,7 +262,7 @@ public function store(): void
         Flight::render('products/create', [
             'categories' => $this->productModel->getCategories(),
             'csrf' => Csrf::token(),
-            'valeurs' => $_POST,
+            'valeurs' => $donnees,
             'erreurs' => $erreurs
         ]);
         return;
@@ -254,7 +330,7 @@ public function update(string $id): void
         Flight::render('products/create', [
             'categories' => $this->productModel->getCategories(),
             'csrf' => Csrf::token(),
-            'valeurs' => $_POST,
+            'valeurs' => $donnees,
             'erreurs' => $erreurs,
             'action' => "/products/$id/update",
             'titre' => 'Modifier un produit'

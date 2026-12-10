@@ -4,8 +4,15 @@ $erreurs = $erreurs ?? [];
 $categories = $categories ?? [];
 
 $champ = function (string $nom) use ($valeurs): string {
-    return htmlspecialchars((string) ($valeurs[$nom] ?? ''), ENT_QUOTES, 'UTF-8');
+    $valeur = $valeurs[$nom] ?? '';
+    return htmlspecialchars(is_scalar($valeur) ? (string) $valeur : '', ENT_QUOTES, 'UTF-8');
 };
+$erreurPour = static function (string $nom) use ($erreurs): string {
+    return isset($erreurs[$nom]) && is_string($erreurs[$nom]) ? $erreurs[$nom] : '';
+};
+$valeurCategorie = isset($valeurs['categorie_id']) && is_scalar($valeurs['categorie_id'])
+    ? (string) $valeurs['categorie_id']
+    : '';
 ?>
 
 <div class="container py-4">
@@ -48,26 +55,29 @@ $champ = function (string $nom) use ($valeurs): string {
                     <div class="col-md-6">
                         <label for="reference" class="form-label">Référence *</label>
                         <input type="text" class="form-control" id="reference" name="reference"
-                            value="<?= $champ('reference') ?>" required>
+                            value="<?= $champ('reference') ?>" required <?= $erreurPour('reference') !== '' ? 'aria-invalid="true" aria-describedby="erreur-reference"' : '' ?>>
+                        <?php if ($erreurPour('reference') !== ''): ?><div id="erreur-reference" role="alert" class="field-error"><?= htmlspecialchars($erreurPour('reference'), ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
                     </div>
 
                     <div class="col-md-6">
                         <label for="nom" class="form-label">Nom du produit *</label>
                         <input type="text" class="form-control" id="nom" name="nom" value="<?= $champ('nom') ?>"
-                            required>
+                            required <?= $erreurPour('nom') !== '' ? 'aria-invalid="true" aria-describedby="erreur-nom"' : '' ?>>
+                        <?php if ($erreurPour('nom') !== ''): ?><div id="erreur-nom" role="alert" class="field-error"><?= htmlspecialchars($erreurPour('nom'), ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
                     </div>
 
                     <div class="col-md-6">
                         <label for="categorie_id" class="form-label">Catégorie *</label>
-                        <select class="form-select" id="categorie_id" name="categorie_id" required>
+                        <select class="form-select" id="categorie_id" name="categorie_id" required <?= $erreurPour('categorie_id') !== '' ? 'aria-invalid="true" aria-describedby="erreur-categorie_id"' : '' ?>>
                             <option value="">Choisir une catégorie</option>
 
                             <?php foreach ($categories as $categorie): ?>
-                                <option value="<?= (int) $categorie['id'] ?>" <?= (string) ($valeurs['categorie_id'] ?? '') === (string) $categorie['id'] ? 'selected' : '' ?>>
+                                <option value="<?= (int) $categorie['id'] ?>" <?= $valeurCategorie === (string) $categorie['id'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($categorie['nom'], ENT_QUOTES, 'UTF-8') ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
+                        <?php if ($erreurPour('categorie_id') !== ''): ?><div id="erreur-categorie_id" role="alert" class="field-error"><?= htmlspecialchars($erreurPour('categorie_id'), ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
                     </div>
 
                     <div class="col-md-6">
@@ -84,14 +94,15 @@ $champ = function (string $nom) use ($valeurs): string {
 
                     <div class="col-md-6">
                         <label for="genre" class="form-label">Genre</label>
-                        <select class="form-select" id="genre" name="genre">
+                        <select class="form-select" id="genre" name="genre" <?= $erreurPour('genre') !== '' ? 'aria-invalid="true" aria-describedby="erreur-genre"' : '' ?>>
                             <option value="">Non spécifié</option>
                             <?php foreach (['homme', 'femme', 'unisexe', 'enfant'] as $genre): ?>
-                                <option value="<?= $genre ?>" <?= ($valeurs['genre'] ?? '') === $genre ? 'selected' : '' ?>>
+                                <option value="<?= $genre ?>" <?= $champ('genre') === $genre ? 'selected' : '' ?>>
                                     <?= ucfirst($genre) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
+                        <?php if ($erreurPour('genre') !== ''): ?><div id="erreur-genre" role="alert" class="field-error"><?= htmlspecialchars($erreurPour('genre'), ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
                     </div>
 
                     <div class="col-12">
@@ -145,19 +156,22 @@ $champ = function (string $nom) use ($valeurs): string {
                     <div class="col-md-4">
                         <label for="prix_achat" class="form-label">Prix d'achat (Ar) *</label>
                         <input type="number" min="0" step="1" class="form-control" id="prix_achat" name="prix_achat"
-                            value="<?= $champ('prix_achat') ?>" required>
+                            value="<?= $champ('prix_achat') ?>" required <?= $erreurPour('prix_achat') !== '' ? 'aria-invalid="true" aria-describedby="erreur-prix_achat"' : '' ?>>
+                        <?php if ($erreurPour('prix_achat') !== ''): ?><div id="erreur-prix_achat" role="alert" class="field-error"><?= htmlspecialchars($erreurPour('prix_achat'), ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
                     </div>
 
                     <div class="col-md-4">
                         <label for="prix_vente" class="form-label">Prix de vente (Ar) *</label>
                         <input type="number" min="0" step="1" class="form-control" id="prix_vente" name="prix_vente"
-                            value="<?= $champ('prix_vente') ?>" required>
+                            value="<?= $champ('prix_vente') ?>" required <?= $erreurPour('prix_vente') !== '' ? 'aria-invalid="true" aria-describedby="erreur-prix_vente"' : '' ?>>
+                        <?php if ($erreurPour('prix_vente') !== ''): ?><div id="erreur-prix_vente" role="alert" class="field-error"><?= htmlspecialchars($erreurPour('prix_vente'), ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
                     </div>
 
                     <div class="col-md-4">
                         <label for="stock" class="form-label">Quantité en stock *</label>
                         <input type="number" min="0" step="1" class="form-control" id="stock" name="stock"
-                            value="<?= $champ('stock') ?>" required>
+                            value="<?= $champ('stock') ?>" required <?= $erreurPour('stock') !== '' ? 'aria-invalid="true" aria-describedby="erreur-stock"' : '' ?>>
+                        <?php if ($erreurPour('stock') !== ''): ?><div id="erreur-stock" role="alert" class="field-error"><?= htmlspecialchars($erreurPour('stock'), ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
                     </div>
 
                 </div>
@@ -173,3 +187,4 @@ $champ = function (string $nom) use ($valeurs): string {
 
     </form>
 </div>
+<?php include __DIR__ . '/../components/form_submit_guard.php'; ?>

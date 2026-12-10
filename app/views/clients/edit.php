@@ -1,4 +1,9 @@
 <h1>Modifier un client</h1>
+<?php
+$erreurPour = static function (string $champ) use ($erreurs): string {
+    return isset($erreurs[$champ]) && is_string($erreurs[$champ]) ? $erreurs[$champ] : '';
+};
+?>
 
 <?php if (!empty($erreurs)): ?>
     <div class="alert alert-danger">
@@ -16,6 +21,8 @@
       method="POST"
       id="form-client">
 
+    <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
+
     <div>
         <label for="prenom">Prénom *</label>
         <input
@@ -24,7 +31,9 @@
             name="prenom"
             required
             value="<?= htmlspecialchars($client['prenom']) ?>"
+            <?= $erreurPour('prenom') !== '' ? 'aria-invalid="true" aria-describedby="erreur-prenom"' : '' ?>
         >
+        <?php if ($erreurPour('prenom') !== ''): ?><small id="erreur-prenom" role="alert"><?= htmlspecialchars($erreurPour('prenom'), ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
     </div>
 
     <div>
@@ -35,7 +44,9 @@
             name="nom_famille"
             required
             value="<?= htmlspecialchars($client['nom_famille']) ?>"
+            <?= $erreurPour('nom_famille') !== '' ? 'aria-invalid="true" aria-describedby="erreur-nom_famille"' : '' ?>
         >
+        <?php if ($erreurPour('nom_famille') !== ''): ?><small id="erreur-nom_famille" role="alert"><?= htmlspecialchars($erreurPour('nom_famille'), ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
     </div>
 
     <div>
@@ -45,7 +56,9 @@
             id="telephone"
             name="telephone"
             value="<?= htmlspecialchars($client['telephone'] ?? '') ?>"
+            <?= $erreurPour('contact') !== '' ? 'aria-invalid="true" aria-describedby="erreur-contact"' : '' ?>
         >
+        <?php if ($erreurPour('contact') !== ''): ?><small id="erreur-contact" role="alert"><?= htmlspecialchars($erreurPour('contact'), ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
     </div>
 
     <div>
@@ -55,7 +68,9 @@
             id="email"
             name="email"
             value="<?= htmlspecialchars($client['email'] ?? '') ?>"
+            <?= $erreurPour('email') !== '' || $erreurPour('contact') !== '' ? 'aria-invalid="true" aria-describedby="' . ($erreurPour('email') !== '' ? 'erreur-email ' : '') . ($erreurPour('contact') !== '' ? 'erreur-contact' : '') . '"' : '' ?>
         >
+        <?php if ($erreurPour('email') !== ''): ?><small id="erreur-email" role="alert"><?= htmlspecialchars($erreurPour('email'), ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
     </div>
 
     <div>
@@ -71,7 +86,9 @@
             name="date_naissance"
             max="<?= date('Y-m-d') ?>"
             value="<?= htmlspecialchars($client['date_naissance'] ?? '') ?>"
+            <?= $erreurPour('date_naissance') !== '' ? 'aria-invalid="true" aria-describedby="erreur-date_naissance"' : '' ?>
         >
+        <?php if ($erreurPour('date_naissance') !== ''): ?><small id="erreur-date_naissance" role="alert"><?= htmlspecialchars($erreurPour('date_naissance'), ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
     </div>
 
     <div>
@@ -85,7 +102,7 @@
 
 </form>
 
-<script>
+<script nonce="<?= htmlspecialchars(Flight::get('csp_nonce'), ENT_QUOTES, 'UTF-8') ?>">
     const formulaire = document.getElementById('form-client');
     const telephone = document.getElementById('telephone');
     const email = document.getElementById('email');
@@ -116,3 +133,4 @@
         }
     });
 </script>
+<?php include __DIR__ . '/../components/form_submit_guard.php'; ?>

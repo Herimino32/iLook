@@ -64,6 +64,10 @@ $router->group('', function (Router $router) use ($app) {
 			$router->post('/@id:[0-9]+/delete', [ClientController::class, 'destroy']);
 		}, [new AuthMiddleware(['gestionnaire'])]);
 		$router->group('', function (Router $router) {
+			$router->get('/supprimes', [ClientController::class, 'supprimes']);
+			$router->post('/@id:[0-9]+/force-delete', [ClientController::class, 'forceDelete']);
+		}, [new AuthMiddleware(['administrateur'])]);
+		$router->group('', function (Router $router) {
 			$router->get('/', [ClientController::class, 'index']);
 		}, [new AuthMiddleware(['gestionnaire', 'administrateur'])]);
 		$router->group('', function (Router $router) {
@@ -71,6 +75,11 @@ $router->group('', function (Router $router) use ($app) {
 		}, [new AuthMiddleware(['client', 'gestionnaire', 'administrateur'])]);
 	});
 	$router->group('/products', function (Router $router) {
+
+		$router->group('', function (Router $router) {
+			$router->get('/supprimes', [ProductController::class, 'supprimes']);
+			$router->post('/@id:[0-9]+/force-delete', [ProductController::class, 'forceDelete']);
+		}, [new AuthMiddleware(['administrateur'])]);
 
 		// Lecture publique : visiteurs et utilisateurs connectés
 		$router->get('/', [ProductController::class, 'index']);
@@ -85,6 +94,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->group('', function (Router $router) {
         $router->get('/create', [ProductController::class, 'create']);
         $router->post('/', [ProductController::class, 'store']);
+        $router->post('/@id:[0-9]+/delete', [ProductController::class, 'delete']);
 
         $router->get('/@id:[0-9]+/edit', [ProductController::class, 'edit']);
         $router->post('/@id:[0-9]+/update', [ProductController::class, 'update']);

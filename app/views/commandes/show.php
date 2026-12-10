@@ -1,5 +1,10 @@
 <h1>Commande <?= htmlspecialchars((string) $commande['numero'], ENT_QUOTES, 'UTF-8') ?></h1>
-<?php if ($erreurs !== []): ?><div role="alert"><ul><?php foreach ($erreurs as $erreur): ?><li><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></li><?php endforeach; ?></ul></div><?php endif; ?>
+<?php
+$erreurPour = static function (string $champ) use ($erreurs): string {
+	return isset($erreurs[$champ]) && is_string($erreurs[$champ]) ? $erreurs[$champ] : '';
+};
+?>
+<?php if ($erreurs !== []): ?><div role="alert"><ul><?php foreach ($erreurs as $erreur): ?><li><?= htmlspecialchars((string) $erreur, ENT_QUOTES, 'UTF-8') ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 <p>Client : <?= htmlspecialchars($commande['prenom'] . ' ' . $commande['nom_famille'], ENT_QUOTES, 'UTF-8') ?></p>
 <?php if ($commande['devis_id'] !== null): ?><p>Issue du devis <a href="/devis/<?= (int) $commande['devis_id'] ?>">#<?= (int) $commande['devis_id'] ?></a></p><?php endif; ?>
 <p>Statut : <?= htmlspecialchars((string) $commande['statut'], ENT_QUOTES, 'UTF-8') ?></p>
@@ -15,8 +20,23 @@
 		</tr>
 	<?php endforeach; ?></tbody>
 </table>
+<?php if ($erreurPour('lignes') !== ''): ?><p role="alert"><?= htmlspecialchars($erreurPour('lignes'), ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 <?php if ($estGestionnaire && $commande['statut'] === 'en_attente'): ?>
-	<?php $nombreLignes = max(count($commande['lignes']), 1); ?>
+	<?php
+	$valeursProduits = isset($valeurs['produit_id']) && is_array($valeurs['produit_id']) ? array_values($valeurs['produit_id']) : [];
+	$valeursQuantites = isset($valeurs['quantite']) && is_array($valeurs['quantite']) ? array_values($valeurs['quantite']) : [];
+	foreach ($valeursProduits as $index => $valeur) {
+		if (!is_scalar($valeur)) {
+			$valeursProduits[$index] = '';
+		}
+	}
+	foreach ($valeursQuantites as $index => $valeur) {
+		if (!is_scalar($valeur)) {
+			$valeursQuantites[$index] = '';
+		}
+	}
+	$nombreLignes = max(count($commande['lignes']), count($valeursProduits), count($valeursQuantites), 1);
+	?>
 	<form method="post" action="/commandes/<?= (int) $commande['id'] ?>/lignes">
 		<input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
 		<h2>Remplacer les lignes de la commande</h2>
@@ -25,8 +45,8 @@
 			<tbody>
 			<?php for ($i = 0; $i < $nombreLignes; $i++): ?>
 			<tr>
-				<td><label for="modifier_produit_<?= $i ?>">Produit <?= $i + 1 ?></label><select id="modifier_produit_<?= $i ?>" name="produit_id[]" <?= $i === 0 ? 'required' : '' ?>><option value="">Choisir un produit</option><?php foreach ($produits as $produit): ?><option value="<?= (int) $produit['id'] ?>" <?= (string) $produit['id'] === (string) ($commande['lignes'][$i]['produit_id'] ?? '') ? 'selected' : '' ?>><?= htmlspecialchars($produit['nom'], ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select></td>
-				<td><label for="modifier_quantite_<?= $i ?>">Quantité</label><input id="modifier_quantite_<?= $i ?>" type="number" min="1" name="quantite[]" value="<?= htmlspecialchars((string) ($commande['lignes'][$i]['quantite'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" <?= $i === 0 ? 'required' : '' ?>></td>
+				<td><label for="modifier_produit_<?= $i ?>">Produit <?= $i + 1 ?></label><select id="modifier_produit_<?= $i ?>" name="produit_id[]" <?= $i === 0 ? 'required' : '' ?> <?= $erreurPour('produit_id_' . $i) !== '' ? 'aria-invalid="true" aria-describedby="erreur-produit_' . $i . '"' : '' ?>><option value="">Choisir un produit</option><?php foreach ($produits as $produit): ?><option value="<?= (int) $produit['id'] ?>" <?= (string) $produit['id'] === (string) ($valeursProduits[$i] ?? $commande['lignes'][$i]['produit_id'] ?? '') ? 'selected' : '' ?>><?= htmlspecialchars($produit['nom'], ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select><?php if ($erreurPour('produit_id_' . $i) !== ''): ?><small id="erreur-produit_<?= $i ?>" role="alert"><?= htmlspecialchars($erreurPour('produit_id_' . $i), ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?></td>
+				<td><label for="modifier_quantite_<?= $i ?>">Quantité</label><input id="modifier_quantite_<?= $i ?>" type="number" min="1" name="quantite[]" value="<?= htmlspecialchars((string) ($valeursQuantites[$i] ?? $commande['lignes'][$i]['quantite'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" <?= $i === 0 ? 'required' : '' ?> <?= $erreurPour('quantite_' . $i) !== '' ? 'aria-invalid="true" aria-describedby="erreur-quantite_' . $i . '"' : '' ?>><?php if ($erreurPour('quantite_' . $i) !== ''): ?><small id="erreur-quantite_<?= $i ?>" role="alert"><?= htmlspecialchars($erreurPour('quantite_' . $i), ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?></td>
 				<td><button type="button" class="supprimer-ligne">Supprimer</button></td>
 			</tr>
 			<?php endfor; ?>
@@ -71,14 +91,15 @@
 	<form method="post" action="/commandes/<?= (int) $commande['id'] ?>/statut">
 		<input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
 		<label for="statut">Changer le statut</label>
-		<select id="statut" name="statut">
+		<select id="statut" name="statut" <?= $erreurPour('statut') !== '' ? 'aria-invalid="true" aria-describedby="erreur-statut"' : '' ?>>
 			<?php if ($commande['statut'] === 'en_attente'): ?>
-				<option value="confirmee">Confirmer</option>
+				<option value="confirmee" <?= ($valeurs['statut'] ?? '') === 'confirmee' ? 'selected' : '' ?>>Confirmer</option>
 			<?php else: ?>
-				<option value="terminee">Terminer</option>
+				<option value="terminee" <?= ($valeurs['statut'] ?? '') === 'terminee' ? 'selected' : '' ?>>Terminer</option>
 			<?php endif; ?>
-			<option value="annulee">Annuler</option>
+			<option value="annulee" <?= ($valeurs['statut'] ?? '') === 'annulee' ? 'selected' : '' ?>>Annuler</option>
 		</select>
+		<?php if ($erreurPour('statut') !== ''): ?><small id="erreur-statut" role="alert"><?= htmlspecialchars($erreurPour('statut'), ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
 		<button type="submit">Mettre à jour</button>
 	</form>
 <?php endif; ?>
