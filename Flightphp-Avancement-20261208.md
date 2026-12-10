@@ -194,10 +194,10 @@ WHERE statut IN ('confirmee', 'terminee')
 
 - [ ] Modification du nom et de l'e-mail
 - [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** Connecté avec le compte client `sarah@ilook.test`, j’ai ajouté `role=administrateur` aux requêtes de modification du profil et du mot de passe. Le profil a bien été enregistré, mais le rôle est resté « client » en base. Sarah reçoit toujours une réponse 403 sur `/tableau-de-bord` et `/clients` : le champ `role` est ignoré et le rôle est relu depuis la base à chaque requête.
 
 ---
 

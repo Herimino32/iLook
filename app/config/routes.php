@@ -31,6 +31,11 @@ $router->group('', function (Router $router) use ($app) {
 	$router->group('', function (Router $router) {
 		$router->get('/tableau-de-bord', [TableauDeBordController::class, 'index']);
 	}, [new AuthMiddleware(['gestionnaire', 'administrateur'])]);
+	$router->group('', function (Router $router) {
+		$router->get('/profil', [\app\controllers\ProfilController::class, 'show']);
+		$router->post('/profil', [\app\controllers\ProfilController::class, 'update']);
+		$router->post('/profil/mot-de-passe', [\app\controllers\ProfilController::class, 'changerMotDePasse']);
+	}, [new AuthMiddleware()]);
 	$router->group('/commandes', function (Router $router) {
 		$router->get('/', [CommandeController::class, 'index']);
 		$router->get('/@id:[0-9]+', [CommandeController::class, 'show']);
