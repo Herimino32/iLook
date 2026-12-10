@@ -10,8 +10,8 @@ use PDOException;
 class AuthController
 {
 	private const HASH_FACTICE = '$2y$10$GX1McLBYh/1RentnMCFW/uwORgH4dpsS01RlwkzsQovCpfSX6tHqC';
-	private const MDP_MIN = 8;
-	private const MDP_MAX = 72;
+	public const MDP_MIN = 8;
+	public const MDP_MAX = 72;
 
 	private UtilisateurModel $utilisateurModel;
 

@@ -9,6 +9,7 @@
 	<header>
 		<a href="/">Accueil</a>
 		<?php if (isset($_SESSION['utilisateur']) && is_array($_SESSION['utilisateur'])): ?>
+			<a href="/profil">Mon profil</a>
 			<?php if (in_array($_SESSION['utilisateur']['role'] ?? '', ['gestionnaire', 'administrateur'], true)): ?>
 				<a href="/tableau-de-bord">Tableau de bord</a>
 			<?php endif; ?>

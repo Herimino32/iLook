@@ -46,6 +46,24 @@ class UtilisateurModel
 		$requete->execute(['hash' => $hash, 'id' => $id]);
 	}
 
+	public function emailPrisParAutre(string $email, int $idCourant): bool
+	{
+		$requete = $this->db->prepare(
+			'SELECT 1 FROM utilisateurs WHERE email = :email AND id <> :id LIMIT 1'
+		);
+		$requete->execute(['email' => $email, 'id' => $idCourant]);
+
+		return $requete->fetchColumn() !== false;
+	}
+
+	public function mettreAJourProfil(int $id, string $nom, string $email): void
+	{
+		$requete = $this->db->prepare(
+			'UPDATE utilisateurs SET nom = :nom, email = :email WHERE id = :id'
+		);
+		$requete->execute(['nom' => $nom, 'email' => $email, 'id' => $id]);
+	}
+
 	public function inscrireClient(string $prenom, string $nomFamille, string $email, string $hash): int
 	{
 		$this->db->beginTransaction();
