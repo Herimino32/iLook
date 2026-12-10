@@ -144,12 +144,12 @@ construireWhere prépare les conditions SQL; countFiltered et getFiltered appliq
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [ ] | 09/12/2026 | ETU4362 |
+| Chiffre d'affaires | [ ] | 09/12/2026 | ETU4362|
+| Commandes en attente | [ ] | 09/12/2026 |ETU4362 |
+| Choix de la période | [ ] | 09/12/2026 | ETU4362 |
+| Graphique d'évolution adapté à la donnée | [ ] | 09/12/2026 | ETU4362 |
+| Totaux identiques à ceux des listes | [ ] | 09/12/2026 | ETU4362 |
 
 **Type de graphique choisi et justification :** …
 
