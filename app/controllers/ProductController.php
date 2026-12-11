@@ -6,6 +6,7 @@ use app\models\Product;
 use flight\Engine;
 use Flight;
 use app\utils\Csrf;
+use app\utils\JournalAudit;
 use app\utils\Vue;
 use app\utils\Acces;
 use app\helpers\ConfigRecherche;
@@ -93,6 +94,7 @@ class ProductController
             $this->produitIntrouvable();
             return;
         }
+        JournalAudit::enregistrer('SUPPRESSION_LOGIQUE','Produit',(int)$id,(int)(Acces::utilisateur()['id']??0));
         $_SESSION['flash'] = 'Le produit a été déplacé dans les éléments supprimés.';
         Flight::redirect('/products');
     }
@@ -117,6 +119,7 @@ class ProductController
             Flight::halt(409, 'Suppression impossible : ce produit est utilisé dans un devis ou une commande.');
             return;
         }
+        JournalAudit::enregistrer('SUPPRESSION_DEFINITIVE','Produit',(int)$id,(int)(Acces::utilisateur()['id']??0));
         $_SESSION['flash'] = 'Le produit a été supprimé définitivement.';
         Flight::redirect('/products/supprimes');
     }
