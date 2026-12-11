@@ -39,3 +39,16 @@ Les montants sont stockés en entiers en Ariary (Ar). Cette version ne gère ni 
 **Important :** les noms des tables, colonnes et statuts ayant changé, les requêtes SQL et le code PHP qui utilisent l'ancienne base doivent être adaptés.
 
 Comptes de démonstration : `sarah@ilook.test`, `jean@ilook.test`, `admin@ilook.test`. Mot de passe commun : `Demo123!` (réservé aux tests locaux).
+
+
+## Sécurité du compte et traçabilité (niveau 3, partie 1)
+
+- `php app/database/migrate.php` applique le schéma et les migrations additives sans supprimer les données existantes.
+- `php app/database/migrate.php --seed` ajoute les données de démonstration uniquement si la base est vide.
+- `php app/database/migrate.php --fresh --seed` recrée entièrement la base : cette commande est destructive.
+- `password_reset_tokens` et `email_verification_tokens` ne conservent que les empreintes SHA-256 des jetons ; les jetons expirent et sont à usage unique.
+- `security_rate_limits` limite les demandes de réinitialisation et de renvoi de vérification.
+- `audit_logs` contient les actions sensibles et ne doit jamais recevoir de mot de passe ou de jeton.
+- `commande_statuts` conserve les transitions de statut et l'utilisateur qui les a déclenchées.
+
+En environnement de développement, les e-mails sont simulés : les liens sont écrits dans `app/log/mail.log`. Ouvrir le lien dans le navigateur local pour valider l'opération. En production, remplacer `MailSimule` par un transport e-mail configuré (SMTP) et utiliser HTTPS.
