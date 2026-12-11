@@ -41,11 +41,11 @@
 | 3 | Tri, recherche et filtres | Termine | 08/12/2026 |
 | 4 | Formulaires complets | Terminé | 09/12/2026 |
 | 5 | Suppression logique et suppression définitive | Terminé | 09/12/2026 |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 6 | Tableau de bord | Terminé côté modèle ; contrôle HTTP à faire | 11/12/2026 |
+| 7 | Profil et paramètres | Terminé côté modèle ; contrôle HTTP à faire | 11/12/2026 |
+| 8 | Navigation et retours à l'utilisateur | En cours (tests navigateur non réalisés) | — |
+| 9 | Design finalisé | En cours (contraste, téléphone et test utilisateur à faire) | — |
+| 10 | Jalon final et démonstration | En cours (scénario complet non réalisé) | — |
 
 ---
 
@@ -155,15 +155,16 @@ La suppression logique d’un client ou d’un produit conserve la ligne et tout
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ok] | 09/12/2026 | ETU4362 |
-| Chiffre d'affaires | [ok] | 09/12/2026 | ETU4362|
-| Commandes en attente | [ok] | 09/12/2026 |ETU4362 |
-| Choix de la période | [ok] | 09/12/2026 | ETU4362 |
-| Graphique d'évolution adapté à la donnée | [ok] | 09/12/2026 | ETU4362 |
-| Totaux identiques à ceux des listes | [ok] | 09/12/2026 | ETU4362 |
+| Commandes du jour | [x] | 09/12/2026 | ETU004362 |
+| Chiffre d'affaires | [x] | 09/12/2026 | ETU004362 |
+| Commandes en attente | [x] | 09/12/2026 | ETU004362 |
+| Choix de la période | [x] | 09/12/2026 | ETU004362 |
+| Graphique d'évolution adapté à la donnée | [x] | 09/12/2026 | ETU004362 |
+| Totaux identiques à ceux des listes | [x] | 09/12/2026 | ETU004362 |
 
 **Type de graphique choisi et justification :** …
 Deux graphiques en SVG générés par PHP, sans Chart.js : la CSP du projet bloque les scripts externes, et le SVG marche hors ligne. Une courbe pour le chiffre d'affaires par jour, car c'est une donnée qui évolue dans le temps ; les jours sans vente sont à zéro, et on regroupe par mois au-delà de 62 jours (seuil choisi par le binôme). Des barres pour les 5 marques les plus vendues, car on compare des catégories ; en quantités et non en montants pour ne pas mélanger des prix différents. Les valeurs sont écrites et un tableau « Voir les données » complète chaque graphique.
+Vérification CLI du 11/12/2026 sur base temporaire : test du modèle passé avec 5 000 commandes synthétiques, sans échec ; les totaux ont correspondu aux requêtes de contrôle indépendantes. Cela ne remplace pas le test d'affichage HTTP.
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
@@ -192,12 +193,14 @@ WHERE statut IN ('confirmee', 'terminee')
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
+- [x] Modification du nom et de l'e-mail (modèle vérifié en CLI)
+- [x] Changement de mot de passe avec saisie de l'ancien (modèle vérifié en CLI)
 - [x] Aucun champ « rôle » accepté dans une requête de profil
 - [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
 **Résultat du test :** Connecté avec le compte client `sarah@ilook.test`, j’ai ajouté `role=administrateur` aux requêtes de modification du profil et du mot de passe. Le profil a bien été enregistré, mais le rôle est resté « client » en base. Sarah reçoit toujours une réponse 403 sur `/tableau-de-bord` et `/clients` : le champ `role` est ignoré et le rôle est relu depuis la base à chaque requête.
+
+Le test précédent est rapporté comme réalisé. Le test CLI du modèle a aussi passé les contrôles de profil (0 échec) sur une base temporaire. Les scénarios HTTP automatisés du profil ne sont pas vérifiés dans cette séance.
 
 ---
 
@@ -232,9 +235,9 @@ WHERE statut IN ('confirmee', 'terminee')
 ## Étape 10 : Jalon final et démonstration
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Maquettes et charte ajoutées au dépôt
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` présents ; migration et seed exécutés sur base temporaire
+- [x] Maquettes et charte présentes dans le dépôt
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
@@ -248,7 +251,7 @@ WHERE statut IN ('confirmee', 'terminee')
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : `4dd1ea26422f94eae85dbb4f010c6c9fdd649211` (11/12/2026)**
 
 ---
 
@@ -260,6 +263,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | Étape 2 | Assistant IA | Verifications  des commandes, lignes et protections d’accès | `php -l` et script CLI sur base temporaire | Relecture du code et ajustements avant validation |
 | Étape 4 | Assistant IA | Correction des formulaires : erreurs locales, conservation des saisies et anti-double-envoi | `php -l` sur les fichiers PHP modifiés, `git diff --check` et rendu CLI des erreurs/saisies des devis et commandes | Erreurs affichées près des champs, valeurs conservées (hors connexion et mots de passe), protection POST compatible CSP ajoutée aux formulaires rendus sans layout ; critères vérifiés et cochés |
+| Étapes 6 et 7 | Assistant IA | Vérification des tests CLI du tableau de bord et du profil | Tests PHP sur bases temporaires ; `php -l` sur app/, public/ et docs/tests/ | Les tests utilisent une migration fraîche temporaire et attendent le message actuel de migration ; aucun contrôle HTTP n'a été déclaré réussi |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -277,6 +281,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
+| 11/12/2026 | Non relevée | Tests CLI du profil et du tableau de bord passés sur bases temporaires (0 échec ; tableau de bord avec 5 000 commandes) ; lint PHP passé ; tests adaptés à la migration actuelle et isolés de la base locale. | Tests HTTP du profil/tableau de bord, contrôles de navigation et affichage mobile, scénario de démonstration. | Vérification HTTP non effectuée pendant cette séance. |
 | … | … | … | … | … |
 
 ---

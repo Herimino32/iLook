@@ -37,7 +37,7 @@ try {
 	fclose($pipes[1]);
 	fclose($pipes[2]);
 	$codeMigration = proc_close($processus);
-	verifier('migration et seed sur base temporaire', $codeMigration === 0 && str_contains($sortie, 'Schéma créé.') && str_contains($sortie, 'Données de démonstration ajoutées.'), trim($sortie . $erreur));
+	verifier('migration et seed sur base temporaire', $codeMigration === 0 && str_contains($sortie, 'Schéma et migrations appliqués.') && str_contains($sortie, 'Données de démonstration ajoutées.'), trim($sortie . $erreur));
 	if ($codeMigration !== 0) {
 		throw new RuntimeException('La migration temporaire a échoué.');
 	}
