@@ -1,110 +1,73 @@
-# Flight PHP Skeleton App
+# iLook
 
-Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
+Application web de gestion pour un opticien, construite avec PHP 8 et Flight PHP 3. Les données sont stockées dans SQLite via PDO.
 
-This skeleton is designed to be AI-friendly out of the box, with predefined instructions files for popular AI coding assistants such as GitHub Copilot, Cursor, and Windsurf. This helps streamline development and ensures your project is ready for modern, AI-assisted workflows.
+## Prérequis
 
-This skeleton application was built for Composer. You also could download a zip of this repo, downloading a zip of the [flightphp/core](https://github.com/flightphp/core) repo, and manually autoload the files by running `require('flight/autoload.php')` in your `app/config/# FlightPHP Skeleton Project Instructions
+- PHP 8.0 ou supérieur, avec les extensions `pdo_sqlite` et `mbstring` activées.
+- Composer.
 
-This document provides guidelines and best practices for structuring and developing a project using the FlightPHP framework.
-
-## Installation
-
-Run this command from the directory in which you want to install your new Flight PHP application. (this will require PHP 7.4 or newer)
+Vérifier la version de PHP et le pilote SQLite :
 
 ```bash
-composer create-project flightphp/skeleton cool-project-name
+php -v
+php -m | grep -i pdo_sqlite
 ```
 
-Replace `cool-project-name` with the desired directory name for your new application.
+## Installation et lancement
 
-After you create the project, make sure you go to the `app/config/config.php` and `app/config/services.php` and uncomment the lines related to the database you want to use before you get started.
-
-> _Tip: This skeleton includes configuration files for AI coding assistants (Copilot, Cursor, Windsurf) to help you get the most out of AI-driven development tools from the start._
-
-### Robust Setup of the Application
-
-This skeleton will come with 2 versions of a starter application. The robust version is a fully structured application meant for projects that you anticipate will be a bigger size. This is setup with object oriented programming in mind so that it is easier to unit test and scale your project with multiple developers (or make it easier on yourself).
-
-The robust version adds an `app/` directory where everything has a basic structure. This is how this skeleton is configured by default.meant
-
-### Simple Setup of the Application
-
-This is basically a single file application. The only exception to this is the config file which is still in the `app/config/` directory. This is a good starting point for smaller projects or projects that you don't anticipate will grow much.
-
-To use the simple version, you'll need to move the `index-simple.php` file to the `public/` directory and rename it to `index.php`. You can delete any other controllers, views, or config files (except the `config.php` file of course).
-
-With the simple setup, there is two very import security steps to be aware of. 
-- **DO NOT SAVE SENSITIVE CREDENTIALS TO THE `index.php` FILE**. 
-- **DO NOT COMMIT ANY TYPE OF SENSITIVE CREDENTIALS TO YOUR REPOSITORY**.
-
-This is what the config file is for. If you need to save sensitive credentials, save them to the config file and then reference them in the `index.php` file.
-
-## Running the Application
-
-### No Dependency Setup
-
-To run the application in development, you can run these commands 
+Depuis la racine du projet :
 
 ```bash
-cd cool-project-name
+composer install
+php app/database/migrate.php --fresh --seed
 composer start
 ```
 
-After that, open `http://localhost:8000` in your browser.
+Ouvrir ensuite [http://localhost:8000](http://localhost:8000). Arrêter le serveur avec `Ctrl+C`.
 
-__Note: If you run into an error similar to this `Failed to listen on localhost:8000 (reason: Address already in use)` then you'll need to change the port that the application is running on. You can do this by editing the `composer.json` file and changing the port in the `scripts.start` key.__
+La migration crée `app/database/ilook.sqlite`, applique `schema.sql`, puis ajoute les données de démonstration de `seed.sql`. Attention : `--fresh` efface la base et les données saisies à la main. Le fichier SQLite est destiné à être créé localement par chaque membre de l'équipe.
 
-### Docker Setup
+## Comptes de démonstration
 
-You can [install Docker](https://docs.docker.com/engine/install/) and use `docker-compose` to run the app with `docker`, so you can run these commands:
-```bash
-cd cool-project-name
-docker-compose up -d
-# or if a newer version of docker
-docker compose up -d
-```
-After that, open `http://localhost:8000` in your browser.
+Ces comptes sont réservés au développement local. Mot de passe commun : `Demo123!`.
 
-### Vagrant Setup
-You can [install Vagrant](https://vagrantup.com/download) and a provider like [VirtualBox](https://www.virtualbox.org/wiki/Downloads) and use simple run the following command to bring up an environment with PHP/MariaDB already setup based on [n0nag0n/firefly](https://github.com/n0nag0n/firefly)
+| Rôle | E-mail |
+|---|---|
+| Client | `sarah@ilook.test` |
+| Gestionnaire | `jean@ilook.test` |
+| Administrateur | `admin@ilook.test` |
 
-```bash
-cd cool-project-name
-vagrant up
-```
+Se connecter à [http://localhost:8000/connexion](http://localhost:8000/connexion). La liste des clients, accessible au gestionnaire et à l'administrateur, se trouve sur `/clients`.
 
-After that, open `http://localhost:8000` in your browser.
+## Fonctionnalités
 
-## Project Structure
+- Gestion des clients, produits, devis et commandes selon les rôles.
+- Recherche, filtres, tri et pagination côté serveur.
+- Profil : modification du nom et de l'e-mail, changement du mot de passe avec vérification de l'ancien.
+- Tableau de bord avec indicateurs et graphiques SVG.
+- Mise en page commune, fil d'Ariane, messages de retour et styles adaptés aux petits écrans.
 
-This skeleton is organized for clarity and maintainability, and is also structured to be easily navigable by AI coding assistants. The following layout is recommended:
+Les styles de l'application sont servis depuis `public/css/app.css`. Les vues de clients et de produits utilisent le même layout que les autres modules.
 
-```
-project-root/
-│
-├── app/                # Application-specific code
-│   ├── controllers/    # Route controllers (e.g., HomeController.php)
-│   ├── middlewares/    # Custom middleware classes/functions
-│   ├── models/         # Data models (if needed)
-│   ├── utils/          # Utility/helper functions
-│   ├── views/          # View templates (if using)
-│   └── commands/       # Custom CLI commands for Runway
-│
-├── public/             # Web root (index.php, assets, etc.)
-│
-├── config/             # Configuration files (database, app settings, routes)
-│
-├── vendor/             # Composer dependencies
-│
-├── tests/              # Unit and integration tests
-│
-├── composer.json       # Composer config
-│
-└── README.md           # Project overview
-```
+## Vérifications manuelles avant démonstration
 
-> _Predefined instructions for AI tools are included in this skeleton, making it easier for AI assistants to understand and help you with this structure._
+Consulter `docs/tests-navigation-design.md` pour vérifier les retours navigateur, les messages, le responsive et le parcours de démonstration. Le contrôle visuel sur téléphone, la mesure du contraste et le test auprès d'une personne extérieure doivent être réalisés sur un navigateur réel.
 
-## Do it!
-That's it! Go build something flipping sweet!
+## Structure principale
+
+- `app/config/` : configuration, services Flight et routes.
+- `app/controllers/` : contrôleurs.
+- `app/models/` : accès aux données.
+- `app/views/` : vues HTML/PHP.
+- `app/database/` : schéma, données de démonstration et script de migration.
+- `public/` : point d'entrée du serveur web.
+
+
+## Sécurité du compte et traçabilité
+
+Après mise à jour du projet, exécuter `php app/database/migrate.php` pour appliquer les évolutions sans effacer les données. Pour une base vide, `php app/database/migrate.php --seed` crée aussi les données de démonstration. N'utiliser `--fresh --seed` que pour une réinitialisation volontaire.
+
+En développement, les liens de réinitialisation du mot de passe et de vérification d'e-mail sont simulés et consignés dans `app/log/mail.log`. Les jetons sont hachés en base, expirent et ne peuvent être utilisés qu'une fois. L'accès est refusé aux comptes dont l'adresse n'a pas été vérifiée. Les comptes préexistants au déploiement de cette fonction sont considérés comme déjà vérifiés lors de la migration.
+
+Le journal d'audit est accessible à l'administrateur via `/admin/journal`. L'historique des statuts est visible dans le détail d'une commande. Les tests manuels sont décrits dans `docs/tests-securite-partie1.md`.

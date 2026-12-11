@@ -83,12 +83,14 @@ if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
 // $dsn = 'mysql:host=' . $config['database']['host'] . ';dbname=' . $config['database']['dbname'] . ';charset=utf8mb4';
 
 // SQLite Example:
-// $dsn = 'sqlite:' . $config['database']['file_path'];
+ $dsn = 'sqlite:' . $config['database']['file_path'];
+
+
 
 // Register Flight::db() service
 // In development, use PdoQueryCapture to log queries; in production, use PdoWrapper for performance.
-// $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
-// $app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ]);
+ $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
+$app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ]);
 
 /**********************************************
  *         Third-Party Integrations           *
@@ -100,3 +102,16 @@ if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
 // $app->register('redis', Redis::class, [ $config['redis']['host'], $config['redis']['port'] ]);
 
 // Add more service registrations below as needed
+
+$app->db()->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); // Les erreurs PDO sont levées en exceptions.
+$app->db()->exec('PRAGMA foreign_keys = ON;'); // désactivé par défaut dans SQLite
+
+// Sessions natives PHP (pas de bibliothèque en plus à installer)
+if (php_sapi_name() !== 'cli' && session_status() === PHP_SESSION_NONE) {
+	session_set_cookie_params([
+		'httponly' => true,
+		'samesite' => 'Lax',
+		'secure'   => false, // passer à true quand le site sera en HTTPS
+	]);
+	session_start();
+}

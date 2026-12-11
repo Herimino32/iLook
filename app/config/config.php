@@ -61,6 +61,8 @@ $app->set('csp_nonce', $nonce);
 /**********************************************
  *           User Configuration               *
  **********************************************/
+// Le contrôleur lit ce réglage avec Flight::get('fuseau').
+$app->set('fuseau', 'Indian/Antananarivo');
 return [
 	/**************************************
 	 *         Database Settings          *
@@ -72,8 +74,7 @@ return [
 		// 'user'     => 'your_username',  // Database user (e.g., 'root')
 		// 'password' => 'your_password',  // Database password (never commit real passwords)
 
-		// SQLite Example:
-		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
+		 'file_path' => __DIR__ . $ds . '..' . $ds.'database'. $ds . 'ilook.sqlite', // Path to SQLite file
 	],
 
 	// Google OAuth Credentials
