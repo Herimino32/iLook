@@ -175,6 +175,7 @@ class Devis
 					'montant_remise' => (int) $devis['montant_remise'],
 				]);
 				$commandeId = (int) $this->db->lastInsertId();
+                $this->db->prepare("INSERT INTO commande_statuts(commande_id,ancien_statut,nouveau_statut,utilisateur_id) VALUES(:id,NULL,'en_attente',:uid)")->execute(['id'=>$commandeId,'uid'=>$utilisateurId]);
 				$copie = $this->db->prepare(
 					'INSERT INTO lignes_commande (commande_id, produit_id, libelle, quantite, prix_unitaire)
 					SELECT :commande_id, produit_id, libelle, quantite, prix_unitaire

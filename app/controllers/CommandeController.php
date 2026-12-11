@@ -156,7 +156,8 @@ class CommandeController
 			if (!is_string($statut)) {
 				throw new RuntimeException('Sélectionnez un statut valide.');
 			}
-			$this->commandes->changerStatut((int) $id, $statut);
+			$this->commandes->changerStatut((int) $id, $statut, (int) (Acces::utilisateur()['id'] ?? 0));
+            \app\utils\JournalAudit::enregistrer('CHANGEMENT_STATUT_COMMANDE','Commande',(int)$id,(int)(Acces::utilisateur()['id']??0),['nouveau_statut'=>$statut]);
 			$_SESSION['flash'] = 'Le statut de la commande a été mis à jour.';
 			Flight::redirect('/commandes/' . (int) $id);
 		} catch (PDOException) {

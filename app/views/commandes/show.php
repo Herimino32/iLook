@@ -103,4 +103,6 @@ $erreurPour = static function (string $champ) use ($erreurs): string {
 		<button type="submit">Mettre à jour</button>
 	</form>
 <?php endif; ?>
+<section aria-labelledby="historique-statuts"><h2 id="historique-statuts">Historique des statuts</h2>
+<?php if (empty($commande['historique_statuts'])): ?><p>Aucun changement enregistré.</p><?php else: ?><ol><?php foreach($commande['historique_statuts'] as $h): ?><li><?= htmlspecialchars($h['date_changement'],ENT_QUOTES,'UTF-8') ?> — <?= $h['ancien_statut']===null?'Création':htmlspecialchars($h['ancien_statut'],ENT_QUOTES,'UTF-8') ?> → <strong><?= htmlspecialchars($h['nouveau_statut'],ENT_QUOTES,'UTF-8') ?></strong> — <?= htmlspecialchars($h['utilisateur_nom']??'Système',ENT_QUOTES,'UTF-8') ?></li><?php endforeach; ?></ol><?php endif; ?></section>
 <p><a href="/commandes">Retour aux commandes</a></p>

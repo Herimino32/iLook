@@ -70,6 +70,7 @@ try {
 		 VALUES (:commande_id, :produit_id, :libelle, :quantite, :prix_unitaire)'
 	);
 	$changerStatutCommande = $db->prepare('UPDATE commandes SET statut = :statut WHERE id = :id');
+    $historiserStatutCommande = $db->prepare('INSERT INTO commande_statuts(commande_id,ancien_statut,nouveau_statut,utilisateur_id,date_changement) VALUES(:id,:ancien,:nouveau,:uid,:date)');
 	for ($i = 0; $i < $nombre; $i++) {
 		do {
 			$numero = sprintf('DEMO-CMD-%s-%05d', $dateNumero, $prochainNumeroCommande++);
@@ -86,6 +87,7 @@ try {
 				'date_creation' => $instant->format('Y-m-d\\TH:i:s.v\\Z'),
 			]);
 			$commandeId = (int) $db->lastInsertId();
+            $historiserStatutCommande->execute(['id'=>$commandeId,'ancien'=>null,'nouveau'=>'en_attente','uid'=>$gestionnaire,'date'=>$instant->format('Y-m-d\TH:i:s.v\Z')]);
 			$nombreLignes = mt_rand(1, min(4, count($produits)));
 			$indicesProduits = array_rand($produits, $nombreLignes);
 			$indicesProduits = is_array($indicesProduits) ? $indicesProduits : [$indicesProduits];
@@ -99,12 +101,13 @@ try {
 					'prix_unitaire' => (int) $produit['prix_vente'],
 				]);
 			}
-			if ($statutFinal === 'terminee') {
-				$changerStatutCommande->execute(['statut' => 'confirmee', 'id' => $commandeId]);
-			}
-			if ($statutFinal !== 'en_attente') {
-				$changerStatutCommande->execute(['statut' => $statutFinal, 'id' => $commandeId]);
-			}
+            $statutCourant='en_attente';
+            $transitionsAExecuter = $statutFinal === 'terminee' ? ['confirmee','terminee'] : ($statutFinal === 'en_attente' ? [] : [$statutFinal]);
+            foreach ($transitionsAExecuter as $nouveauStatut) {
+                $changerStatutCommande->execute(['statut'=>$nouveauStatut,'id'=>$commandeId]);
+                $historiserStatutCommande->execute(['id'=>$commandeId,'ancien'=>$statutCourant,'nouveau'=>$nouveauStatut,'uid'=>$gestionnaire,'date'=>$instant->format('Y-m-d\TH:i:s.v\Z')]);
+                $statutCourant=$nouveauStatut;
+            }
 			$db->commit();
 		} catch (Throwable $erreur) {
 			if ($db->inTransaction()) {
