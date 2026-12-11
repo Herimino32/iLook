@@ -11,6 +11,8 @@ use app\controllers\ProductController;
 use app\controllers\CommandeController;
 use app\controllers\DevisController;
 use app\controllers\TableauDeBordController;
+use app\controllers\SecuriteCompteController;
+use app\controllers\AuditController;
 /** 
  * @var Router $router 
  * @var Engine $app
@@ -25,6 +27,16 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/inscription', [AuthController::class, 'register']);
 	$router->get('/connexion', [AuthController::class, 'showLogin']);
 	$router->post('/connexion', [AuthController::class, 'login']);
+    $router->get('/mot-de-passe/oublie', [SecuriteCompteController::class, 'motDePasseOublie']);
+    $router->post('/mot-de-passe/oublie', [SecuriteCompteController::class, 'demanderReinitialisation']);
+    $router->get('/mot-de-passe/reinitialiser', [SecuriteCompteController::class, 'formulaireReinitialisation']);
+    $router->post('/mot-de-passe/reinitialiser', [SecuriteCompteController::class, 'reinitialiserMotDePasse']);
+    $router->get('/verification/renvoyer', [SecuriteCompteController::class, 'formulaireRenvoiVerification']);
+    $router->post('/verification/renvoyer', [SecuriteCompteController::class, 'renvoyerVerification']);
+    $router->get('/verification/confirmer', [SecuriteCompteController::class, 'confirmerVerification']);
+    $router->group('/admin', function (Router $router) {
+        $router->get('/journal', [AuditController::class, 'index']);
+    }, [new AuthMiddleware(['administrateur'])]);
 	$router->group('', function (Router $router) {
 		$router->post('/deconnexion', [AuthController::class, 'logout']);
 	}, [new AuthMiddleware()]);

@@ -4,6 +4,7 @@ namespace app\controllers;
 use app\models\UtilisateurModel;
 use app\utils\Csrf;
 use app\utils\Redirection;
+use app\utils\JournalAudit;
 use Flight;
 use PDOException;
 
@@ -97,8 +98,13 @@ class AuthController
 			$motDePasseValide = password_verify($motDePasse, $hash);
 
 			if ($utilisateur === false || !$motDePasseValide) {
+				JournalAudit::enregistrer('CONNEXION_ECHOUEE', 'Authentification', null, $utilisateur === false ? null : (int) $utilisateur['id'], ['email_hash' => hash('sha256', $ancien['email'])]);
 				$erreurs['identifiants'] = 'E-mail ou mot de passe incorrect.';
+			} elseif (empty($utilisateur['email_verified_at'])) {
+                JournalAudit::enregistrer('CONNEXION_REFUSEE_EMAIL_NON_VERIFIE', 'Authentification', (int)$utilisateur['id'], (int)$utilisateur['id']);
+				$erreurs['identifiants'] = 'Votre adresse e-mail n’est pas encore vérifiée. Utilisez le lien de renvoi de vérification.';
 			} else {
+                JournalAudit::enregistrer('CONNEXION_REUSSIE', 'Authentification', (int) $utilisateur['id'], (int) $utilisateur['id']);
 				session_regenerate_id(true);
 				$_SESSION['utilisateur'] = [
 					'id' => (int) $utilisateur['id'],
@@ -187,12 +193,14 @@ class AuthController
 
 		try {
 			$hash = password_hash($motDePasse, PASSWORD_DEFAULT);
-			$this->utilisateurModel->inscrireClient(
+			$nouvelId = $this->utilisateurModel->inscrireClient(
 				$ancien['prenom'],
 				$ancien['nom_famille'],
 				$ancien['email'],
 				$hash
 			);
+            (new SecuriteCompteController())->envoyerVerification($nouvelId, $ancien['email']);
+            JournalAudit::enregistrer('INSCRIPTION', 'Utilisateur', $nouvelId, $nouvelId);
 		} catch (PDOException $erreur) {
 			if ($erreur->getCode() !== '23000') {
 				throw $erreur;
@@ -206,7 +214,7 @@ class AuthController
 			return;
 		}
 
-		$_SESSION['flash'] = 'Votre inscription est enregistrée. Vous pourrez vous connecter prochainement.';
+		$_SESSION['flash'] = 'Votre inscription est enregistrée. Vérifiez votre adresse e-mail avant de vous connecter.';
 		Flight::redirect('/connexion', 302);
 	}
 
