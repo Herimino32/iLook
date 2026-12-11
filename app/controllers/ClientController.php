@@ -3,6 +3,7 @@ namespace app\controllers;
 use app\models\Client;
 use app\utils\Acces;
 use app\utils\Csrf;
+use app\utils\Vue;
 use Flight;
 use DateTimeImmutable;
 use PDOException;
@@ -61,7 +62,7 @@ class ClientController
 
         $clients = $this->clientModel->getFiltered($params, $limite, $offset, $supprimes);
 
-        Flight::render('clients/index', [
+        Vue::rendre('clients/index', [
             'clients'       => $clients,
             'page'          => $page,
             'totalPages'    => $nombrePages,
@@ -82,7 +83,7 @@ class ClientController
         if ($id <= 0) {
             Flight::response()->status(404);
     
-            Flight::render('errors/404', [
+            Vue::rendre('errors/404', [
     'titre' => 'Client introuvable',
     'message' => 'Le client recherché n’existe pas ou a été supprimé.',
     'urlRetour' => '/clients',
@@ -96,7 +97,7 @@ class ClientController
         if ($client === false) {
             Flight::response()->status(404);
     
-            Flight::render('errors/404', [
+            Vue::rendre('errors/404', [
     'titre' => 'Client introuvable',
     'message' => 'Le client recherché n’existe pas ou a été supprimé.',
     'urlRetour' => '/clients',
@@ -114,7 +115,7 @@ class ClientController
             Acces::refuser();
         }
 
-        Flight::render('clients/show', [
+        Vue::rendre('clients/show', [
             'client' => $client
         ]);
     }
@@ -123,7 +124,7 @@ class ClientController
  */
 public function create(): void
 {
-    Flight::render('clients/create', [
+    Vue::rendre('clients/create', [
         'erreurs' => [],
         'ancien' => [],
         'csrf' => Csrf::token(),
@@ -145,7 +146,7 @@ public function edit(string $id): void
         return;
     }
 
-    Flight::render('clients/edit', [
+    Vue::rendre('clients/edit', [
         'client' => $client,
         'erreurs' => [],
         'csrf'    => Csrf::token(),
@@ -161,7 +162,7 @@ public function store(): void
     $erreurs = $this->valider($donnees);
 
     if ($erreurs) {
-        Flight::render('clients/create', [
+        Vue::rendre('clients/create', [
             'erreurs' => $erreurs,
             'ancien'  => $donnees,
             'csrf'    => Csrf::token(),
@@ -172,6 +173,7 @@ public function store(): void
     $donnees = $this->videEnNull($donnees) + ['utilisateur_id' => null];
     $id = $this->clientModel->create($donnees);
 
+    $_SESSION['flash'] = 'Le client a été créé.';
     Flight::redirect('/clients/' . $id);
 }
 
@@ -193,7 +195,7 @@ public function update(string $id): void
     $erreurs = $this->valider($donnees);
 
     if ($erreurs) {
-        Flight::render('clients/edit', [
+        Vue::rendre('clients/edit', [
             'client'  => array_merge($client, $donnees),
             'erreurs' => $erreurs,
             'csrf'    => Csrf::token(),
@@ -203,6 +205,7 @@ public function update(string $id): void
 
     $this->clientModel->update($id, $this->videEnNull($donnees));
 
+    $_SESSION['flash'] = 'Les informations du client ont été mises à jour.';
     Flight::redirect('/clients/' . $id);
 }
 public function destroy(string $id): void
@@ -226,6 +229,7 @@ public function destroy(string $id): void
         return;
     }
 
+    $_SESSION['flash'] = 'Le client a été déplacé dans les éléments supprimés.';
     Flight::redirect('/clients');
 }
 
@@ -253,6 +257,7 @@ public function forceDelete(string $id): void
         return;
     }
 
+    $_SESSION['flash'] = 'Le client a été supprimé définitivement.';
     Flight::redirect('/clients/supprimes');
 }
 
@@ -269,7 +274,7 @@ private function exigerGestionnaire(): void
     private function clientIntrouvable(): void
     {
         Flight::response()->status(404);
-        Flight::render('errors/404', [
+        Vue::rendre('errors/404', [
             'titre'       => 'Client introuvable',
             'message'     => 'Le client recherché n’existe pas ou a été supprimé.',
             'urlRetour'   => '/clients',

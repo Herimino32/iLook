@@ -6,6 +6,7 @@ use app\models\Product;
 use flight\Engine;
 use Flight;
 use app\utils\Csrf;
+use app\utils\Vue;
 use app\utils\Acces;
 use app\helpers\ConfigRecherche;
 use app\helpers\SearchHelper;
@@ -66,7 +67,7 @@ class ProductController
             $supprimes
         );
 
-        \Flight::render('products/index', [
+        Vue::rendre('products/index', [
             'produits' => $produits,
             'page' => $page,
             'totalPages' => $nombrePages,
@@ -92,6 +93,7 @@ class ProductController
             $this->produitIntrouvable();
             return;
         }
+        $_SESSION['flash'] = 'Le produit a été déplacé dans les éléments supprimés.';
         Flight::redirect('/products');
     }
 
@@ -115,13 +117,14 @@ class ProductController
             Flight::halt(409, 'Suppression impossible : ce produit est utilisé dans un devis ou une commande.');
             return;
         }
+        $_SESSION['flash'] = 'Le produit a été supprimé définitivement.';
         Flight::redirect('/products/supprimes');
     }
 
     private function produitIntrouvable(): void
     {
         Flight::response()->status(404);
-        Flight::render('errors/404', [
+        Vue::rendre('errors/404', [
             'titre' => 'Produit introuvable',
             'message' => 'Le produit recherché n’existe pas ou a déjà été supprimé.',
             'urlRetour' => '/products',
@@ -138,7 +141,7 @@ public function show(string $id): void
 
     if ($id <= 0) {
         Flight::response()->status(404);
-      Flight::render('errors/404', [
+      Vue::rendre('errors/404', [
     'titre' => 'Produit introuvable',
     'message' => 'Le produit recherché n’existe pas ou a été supprimé.',
     'urlRetour' => '/products',
@@ -151,7 +154,7 @@ public function show(string $id): void
 
     if ($produit === false) {
         Flight::response()->status(404);
-       Flight::render('errors/404', [
+       Vue::rendre('errors/404', [
     'titre' => 'Produit introuvable',
     'message' => 'Le produit recherché n’existe pas ou a été supprimé.',
     'urlRetour' => '/products',
@@ -160,7 +163,7 @@ public function show(string $id): void
         return;
     }
 
-    Flight::render('products/show', [
+    Vue::rendre('products/show', [
         'produit' => $produit
     ]);
 }
@@ -168,7 +171,7 @@ public function create(): void
 {
     $categories = $this->productModel->getCategories();
 
-    Flight::render('products/create', [
+    Vue::rendre('products/create', [
         'categories' => $categories,
         'csrf' => Csrf::token(),
         'valeurs' => [],
@@ -259,7 +262,7 @@ public function store(): void
     [$donnees, $erreurs] = $this->validerDonnees($_POST);
 
     if (!empty($erreurs)) {
-        Flight::render('products/create', [
+        Vue::rendre('products/create', [
             'categories' => $this->productModel->getCategories(),
             'csrf' => Csrf::token(),
             'valeurs' => $donnees,
@@ -270,6 +273,7 @@ public function store(): void
 
     $this->productModel->create($donnees);
 
+    $_SESSION['flash'] = 'Le produit a été créé.';
     Flight::redirect('/products');
 }
 public function edit(string $id): void
@@ -281,7 +285,7 @@ public function edit(string $id): void
     if (!$produit) {
         Flight::response()->status(404);
 
-        Flight::render('errors/404', [
+        Vue::rendre('errors/404', [
             'titre' => 'Produit introuvable',
             'message' => 'Le produit recherché n’existe pas ou a été supprimé.',
             'urlRetour' => '/products',
@@ -291,7 +295,7 @@ public function edit(string $id): void
         return;
     }
 
-    Flight::render('products/create', [
+    Vue::rendre('products/create', [
         'categories' => $this->productModel->getCategories(),
         'csrf' => Csrf::token(),
         'valeurs' => $produit,
@@ -314,7 +318,7 @@ public function update(string $id): void
     if (!$produit) {
         Flight::response()->status(404);
 
-        Flight::render('errors/404', [
+        Vue::rendre('errors/404', [
             'titre' => 'Produit introuvable',
             'message' => 'Le produit recherché n’existe pas ou a été supprimé.',
             'urlRetour' => '/products',
@@ -327,7 +331,7 @@ public function update(string $id): void
     [$donnees, $erreurs] = $this->validerDonnees($_POST, $id);
 
     if (!empty($erreurs)) {
-        Flight::render('products/create', [
+        Vue::rendre('products/create', [
             'categories' => $this->productModel->getCategories(),
             'csrf' => Csrf::token(),
             'valeurs' => $donnees,
@@ -340,6 +344,7 @@ public function update(string $id): void
 
     $this->productModel->update($id, $donnees);
 
+    $_SESSION['flash'] = 'Le produit a été modifié.';
     Flight::redirect("/products/$id");
 }
 }

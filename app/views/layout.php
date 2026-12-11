@@ -4,6 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?= htmlspecialchars($titre ?? 'iLook', ENT_QUOTES, 'UTF-8') ?></title>
+	<link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
 	<header>
@@ -30,7 +31,8 @@
 		<p role="status"><?= htmlspecialchars((string) $_SESSION['flash'], ENT_QUOTES, 'UTF-8') ?></p>
 		<?php unset($_SESSION['flash']); ?>
 	<?php endif; ?>
-	<main>
+	<?php include __DIR__ . '/components/breadcrumb.php'; ?>
+	<main class="contenu-principal">
 		<?= $contenu ?>
 	</main>
 	<?php include __DIR__ . '/components/form_submit_guard.php'; ?>

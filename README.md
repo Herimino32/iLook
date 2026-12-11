@@ -40,6 +40,20 @@ Ces comptes sont réservés au développement local. Mot de passe commun : `Demo
 
 Se connecter à [http://localhost:8000/connexion](http://localhost:8000/connexion). La liste des clients, accessible au gestionnaire et à l'administrateur, se trouve sur `/clients`.
 
+## Fonctionnalités
+
+- Gestion des clients, produits, devis et commandes selon les rôles.
+- Recherche, filtres, tri et pagination côté serveur.
+- Profil : modification du nom et de l'e-mail, changement du mot de passe avec vérification de l'ancien.
+- Tableau de bord avec indicateurs et graphiques SVG.
+- Mise en page commune, fil d'Ariane, messages de retour et styles adaptés aux petits écrans.
+
+Les styles de l'application sont servis depuis `public/css/app.css`. Les vues de clients et de produits utilisent le même layout que les autres modules.
+
+## Vérifications manuelles avant démonstration
+
+Consulter `docs/tests-navigation-design.md` pour vérifier les retours navigateur, les messages, le responsive et le parcours de démonstration. Le contrôle visuel sur téléphone, la mesure du contraste et le test auprès d'une personne extérieure doivent être réalisés sur un navigateur réel.
+
 ## Structure principale
 
 - `app/config/` : configuration, services Flight et routes.

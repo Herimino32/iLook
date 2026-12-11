@@ -10,12 +10,6 @@ $erreurMotDePasse = static function (string $champ) use ($erreursMotDePasse): st
 		: '';
 };
 ?>
-<nav aria-label="Fil d’Ariane">
-	<ol>
-		<li><a href="/">Accueil</a></li>
-		<li aria-current="page">Mon profil</li>
-	</ol>
-</nav>
 <h1>Mon profil</h1>
 <p>Rôle : <strong><?= htmlspecialchars((string) $utilisateur['role'], ENT_QUOTES, 'UTF-8') ?></strong></p>
 

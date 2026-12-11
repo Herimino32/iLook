@@ -9,12 +9,6 @@ $optionsPeriode = [
 $duAffiche = DateTimeImmutable::createFromFormat('!Y-m-d', $periode['du'])->format('d/m/Y');
 $auAffiche = DateTimeImmutable::createFromFormat('!Y-m-d', $periode['au'])->format('d/m/Y');
 ?>
-<nav aria-label="Fil d’Ariane">
-	<ol>
-		<li><a href="/">Accueil</a></li>
-		<li aria-current="page">Tableau de bord</li>
-	</ol>
-</nav>
 <?php if ($periode['erreur'] !== null): ?>
 	<p role="alert"><?= htmlspecialchars($periode['erreur'], ENT_QUOTES, 'UTF-8') ?></p>
 <?php endif; ?>

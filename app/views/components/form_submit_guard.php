@@ -24,6 +24,13 @@
 		form.setAttribute('aria-busy', 'true');
 		form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function (button) {
 			button.disabled = true;
+			if (button instanceof HTMLButtonElement) {
+				button.dataset.originalText = button.textContent;
+				button.textContent = button.dataset.loadingText || 'Traitement en cours…';
+			} else {
+				button.dataset.originalText = button.value;
+				button.value = button.dataset.loadingText || 'Traitement en cours…';
+			}
 		});
 	});
 	window.addEventListener('pageshow', function () {
@@ -32,6 +39,14 @@
 			form.removeAttribute('aria-busy');
 			form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function (button) {
 				button.disabled = false;
+				if (button.dataset.originalText !== undefined) {
+					if (button instanceof HTMLButtonElement) {
+						button.textContent = button.dataset.originalText;
+					} else {
+						button.value = button.dataset.originalText;
+					}
+					delete button.dataset.originalText;
+				}
 			});
 		});
 	});
