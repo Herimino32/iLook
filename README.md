@@ -62,3 +62,12 @@ Consulter `docs/tests-navigation-design.md` pour vérifier les retours navigateu
 - `app/views/` : vues HTML/PHP.
 - `app/database/` : schéma, données de démonstration et script de migration.
 - `public/` : point d'entrée du serveur web.
+
+
+## Sécurité du compte et traçabilité
+
+Après mise à jour du projet, exécuter `php app/database/migrate.php` pour appliquer les évolutions sans effacer les données. Pour une base vide, `php app/database/migrate.php --seed` crée aussi les données de démonstration. N'utiliser `--fresh --seed` que pour une réinitialisation volontaire.
+
+En développement, les liens de réinitialisation du mot de passe et de vérification d'e-mail sont simulés et consignés dans `app/log/mail.log`. Les jetons sont hachés en base, expirent et ne peuvent être utilisés qu'une fois. L'accès est refusé aux comptes dont l'adresse n'a pas été vérifiée. Les comptes préexistants au déploiement de cette fonction sont considérés comme déjà vérifiés lors de la migration.
+
+Le journal d'audit est accessible à l'administrateur via `/admin/journal`. L'historique des statuts est visible dans le détail d'une commande. Les tests manuels sont décrits dans `docs/tests-securite-partie1.md`.
