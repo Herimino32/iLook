@@ -69,3 +69,10 @@ INSERT INTO journaux_audit (utilisateur_id, action, entite, entite_id) VALUES
 (2, 'CREATION', 'Devis', 2),
 (2, 'ENVOI', 'Devis', 2),
 (2, 'CREATION', 'Commande', 1);
+
+-- Les comptes de démonstration sont pré-vérifiés pour permettre les tests de connexion.
+UPDATE utilisateurs SET email_verified_at = COALESCE(email_verified_at, date_creation);
+
+-- Historique initial de la commande de démonstration.
+INSERT INTO commande_statuts (commande_id, ancien_statut, nouveau_statut, utilisateur_id, date_changement)
+SELECT id, NULL, statut, utilisateur_id, date_creation FROM commandes;

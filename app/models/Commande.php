@@ -53,6 +53,9 @@ class Commande
 		);
 		$requete->execute(['id' => $id]);
 		$commande['lignes'] = $requete->fetchAll(PDO::FETCH_ASSOC);
+        $historique = $this->db->prepare('SELECT h.*, u.nom AS utilisateur_nom FROM commande_statuts h LEFT JOIN utilisateurs u ON u.id=h.utilisateur_id WHERE h.commande_id=:id ORDER BY h.date_changement ASC, h.id ASC');
+        $historique->execute(['id'=>$id]);
+        $commande['historique_statuts'] = $historique->fetchAll(PDO::FETCH_ASSOC);
 		return $commande;
 	}
 
@@ -95,6 +98,7 @@ class Commande
 			]);
 			$id = (int) $this->db->lastInsertId();
 			$this->ajouterLignes($id, $lignes);
+            $this->db->prepare("INSERT INTO commande_statuts(commande_id, ancien_statut, nouveau_statut, utilisateur_id) VALUES(:id,NULL,'en_attente',:uid)")->execute(['id'=>$id,'uid'=>$utilisateurId]);
 			$this->db->commit();
 			return $id;
 		} catch (Throwable $erreur) {
@@ -130,16 +134,23 @@ class Commande
 		}
 	}
 
-	public function changerStatut(int $id, string $statut): void
+	public function changerStatut(int $id, string $statut, int $utilisateurId): void
 	{
 		if (!in_array($statut, ['confirmee', 'terminee', 'annulee'], true)) {
 			throw new RuntimeException('Statut invalide.');
 		}
-		$requete = $this->db->prepare('UPDATE commandes SET statut = :statut WHERE id = :id');
-		$requete->execute(['statut' => $statut, 'id' => $id]);
-		if ($requete->rowCount() === 0) {
-			throw new RuntimeException('Commande introuvable ou statut inchangé.');
-		}
+        $this->db->beginTransaction();
+        try {
+            $q=$this->db->prepare('SELECT statut FROM commandes WHERE id=:id'); $q->execute(['id'=>$id]); $ancien=$q->fetchColumn();
+            if ($ancien===false) throw new RuntimeException('Commande introuvable.');
+            if ($ancien===$statut) throw new RuntimeException('La commande possède déjà ce statut.');
+            $transitions=['en_attente'=>['confirmee','annulee'],'confirmee'=>['terminee','annulee']];
+            if (!in_array($statut,$transitions[$ancien]??[],true)) throw new RuntimeException('Cette transition de statut n’est pas autorisée.');
+            $requete = $this->db->prepare('UPDATE commandes SET statut = :statut WHERE id = :id');
+            $requete->execute(['statut' => $statut, 'id' => $id]);
+            $this->db->prepare('INSERT INTO commande_statuts(commande_id,ancien_statut,nouveau_statut,utilisateur_id) VALUES(:id,:ancien,:nouveau,:uid)')->execute(['id'=>$id,'ancien'=>$ancien,'nouveau'=>$statut,'uid'=>$utilisateurId]);
+            $this->db->commit();
+        } catch (Throwable $e) { if($this->db->inTransaction()) $this->db->rollBack(); throw $e; }
 	}
 
 	private function ajouterLignes(int $commandeId, array $lignes): void

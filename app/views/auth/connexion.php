@@ -21,3 +21,6 @@
 	<button type="submit">Se connecter</button>
 </form>
 <p><a href="/inscription">Créer un compte</a></p>
+
+<p><a href="/mot-de-passe/oublie">Mot de passe oublié ?</a></p>
+<p><a href="/verification/renvoyer">Renvoyer le lien de vérification</a></p>

@@ -11,6 +11,7 @@ $erreurMotDePasse = static function (string $champ) use ($erreursMotDePasse): st
 };
 ?>
 <h1>Mon profil</h1>
+<?php if (!empty($utilisateur['pending_email'])): ?><p role="status">Nouvelle adresse en attente de confirmation : <?= htmlspecialchars($utilisateur['pending_email'],ENT_QUOTES,'UTF-8') ?>. L'ancienne adresse reste active jusqu'à la vérification.</p><?php endif; ?>
 <p>Rôle : <strong><?= htmlspecialchars((string) $utilisateur['role'], ENT_QUOTES, 'UTF-8') ?></strong></p>
 
 <?php if ($erreurProfil('general') !== ''): ?>

@@ -4,6 +4,7 @@ namespace app\controllers;
 use app\models\UtilisateurModel;
 use app\utils\Acces;
 use app\utils\Csrf;
+use app\utils\JournalAudit;
 use Flight;
 use PDOException;
 use Throwable;
@@ -80,10 +81,19 @@ class ProfilController
 		}
 
 		try {
-			$this->utilisateurModel->mettreAJourProfil((int) $utilisateur['id'], $ancien['nom'], $ancien['email']);
-			$_SESSION['utilisateur']['nom'] = $ancien['nom'];
-			$_SESSION['utilisateur']['email'] = $ancien['email'];
-			$_SESSION['flash'] = 'Profil mis à jour.';
+            if ($emailChange) {
+                $this->utilisateurModel->mettreAJourNom((int)$utilisateur['id'], $ancien['nom']);
+                $securite = new \app\models\SecuriteCompte(Flight::db());
+                $token = bin2hex(random_bytes(32));
+                $securite->marquerEmailEnAttente((int)$utilisateur['id'], $ancien['email'], hash('sha256',$token));
+                \app\utils\MailSimule::envoyerLien($ancien['email'], 'Confirmez votre nouvelle adresse e-mail', $this->baseUrl().'/verification/confirmer?token='.rawurlencode($token));
+                $_SESSION['flash'] = 'Nom mis à jour. Confirmez la nouvelle adresse depuis le lien envoyé avant son remplacement.';
+                JournalAudit::enregistrer('CHANGEMENT_EMAIL_DEMANDE','Utilisateur',(int)$utilisateur['id'],(int)$utilisateur['id']);
+            } else {
+                $this->utilisateurModel->mettreAJourProfil((int) $utilisateur['id'], $ancien['nom'], $ancien['email']);
+                $_SESSION['flash'] = 'Profil mis à jour.';
+            }
+            $_SESSION['utilisateur']['nom'] = $ancien['nom'];
 			Flight::redirect('/profil', 302);
 		} catch (PDOException $erreur) {
 			if ($erreur->getCode() === '23000') {
@@ -180,6 +190,14 @@ class ProfilController
 		$valeur = $_POST[$nom] ?? '';
 		return is_string($valeur) ? $valeur : '';
 	}
+
+    private function baseUrl(): string
+    {
+        $host=(string)($_SERVER['HTTP_HOST']??'localhost:8000');
+        if (!preg_match('/^[a-zA-Z0-9.:-]+$/',$host)) $host='localhost:8000';
+        $scheme=(!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off')?'https':'http';
+        return $scheme.'://'.$host;
+    }
 
 	private function afficher(array $utilisateur, array $erreursProfil, array $erreursMotDePasse, array $ancien): void
 	{

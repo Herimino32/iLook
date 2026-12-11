@@ -3,6 +3,7 @@ namespace app\controllers;
 use app\models\Client;
 use app\utils\Acces;
 use app\utils\Csrf;
+use app\utils\JournalAudit;
 use app\utils\Vue;
 use Flight;
 use DateTimeImmutable;
@@ -229,6 +230,7 @@ public function destroy(string $id): void
         return;
     }
 
+    JournalAudit::enregistrer('SUPPRESSION_LOGIQUE','Client',$id,(int)(Acces::utilisateur()['id']??0));
     $_SESSION['flash'] = 'Le client a été déplacé dans les éléments supprimés.';
     Flight::redirect('/clients');
 }
@@ -257,6 +259,7 @@ public function forceDelete(string $id): void
         return;
     }
 
+    JournalAudit::enregistrer('SUPPRESSION_DEFINITIVE','Client',(int)$id,(int)(Acces::utilisateur()['id']??0));
     $_SESSION['flash'] = 'Le client a été supprimé définitivement.';
     Flight::redirect('/clients/supprimes');
 }

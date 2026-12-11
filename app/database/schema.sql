@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
     mot_de_passe_hash   TEXT NOT NULL,
     role            TEXT NOT NULL
                     CHECK (role IN ('client', 'gestionnaire', 'administrateur')),
+    email_verified_at TEXT DEFAULT NULL,
+    pending_email   TEXT DEFAULT NULL COLLATE NOCASE,
     date_creation      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
@@ -65,6 +67,7 @@ CREATE TABLE IF NOT EXISTS produits (
     genre          TEXT CHECK (genre IS NULL OR genre IN ('homme', 'femme', 'unisexe', 'enfant')),
     prix_achat  INTEGER NOT NULL DEFAULT 0 CHECK (prix_achat >= 0),
     prix_vente      INTEGER NOT NULL CHECK (prix_vente >= 0),
+    stock           INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
     photo           TEXT,
     date_creation      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     date_suppression      TEXT,
@@ -137,6 +140,60 @@ CREATE TABLE IF NOT EXISTS lignes_commande (
         FOREIGN KEY (produit_id) REFERENCES produits(id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
+-- Sécurité du compte : jetons hachés et à usage unique.
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    utilisateur_id INTEGER NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS email_verification_tokens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    utilisateur_id INTEGER NOT NULL,
+    email_cible TEXT NOT NULL COLLATE NOCASE,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS security_rate_limits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    scope TEXT NOT NULL,
+    subject_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+-- Journal dédié : utilisateur nullable pour tracer aussi les tentatives inconnues.
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    utilisateur_id INTEGER DEFAULT NULL,
+    action TEXT NOT NULL,
+    entite TEXT NOT NULL,
+    entite_id INTEGER DEFAULT NULL,
+    details TEXT DEFAULT NULL,
+    ip_address TEXT DEFAULT NULL,
+    user_agent TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS commande_statuts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    commande_id INTEGER NOT NULL,
+    ancien_statut TEXT DEFAULT NULL,
+    nouveau_statut TEXT NOT NULL,
+    utilisateur_id INTEGER DEFAULT NULL,
+    date_changement TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE CASCADE,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
+);
+
 CREATE TABLE IF NOT EXISTS journaux_audit (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     utilisateur_id         INTEGER NOT NULL,
@@ -162,6 +219,13 @@ CREATE INDEX IF NOT EXISTS idx_commandes_statut ON commandes(statut);
 CREATE INDEX IF NOT EXISTS idx_commandes_date_creation ON commandes(date_creation);
 CREATE INDEX IF NOT EXISTS idx_lignes_commande_commande_id ON lignes_commande(commande_id);
 CREATE INDEX IF NOT EXISTS idx_journaux_audit_utilisateur_id ON journaux_audit(utilisateur_id);
+CREATE INDEX IF NOT EXISTS idx_password_reset_user ON password_reset_tokens(utilisateur_id);
+CREATE INDEX IF NOT EXISTS idx_email_verification_user ON email_verification_tokens(utilisateur_id);
+CREATE INDEX IF NOT EXISTS idx_security_rate_limits_scope ON security_rate_limits(scope, subject_hash, created_at);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_date ON audit_logs(created_at);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_user ON audit_logs(utilisateur_id);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_action ON audit_logs(action);
+CREATE INDEX IF NOT EXISTS idx_commande_statuts_commande ON commande_statuts(commande_id, date_changement);
 
 -- Un devis envoyé doit contenir au moins une ligne.
 CREATE TRIGGER IF NOT EXISTS trg_quote_sent_requires_lines
@@ -321,6 +385,14 @@ BEGIN
      WHERE id = NEW.id;
 END;
 
-ALTER TABLE produits
-ADD COLUMN stock INTEGER NOT NULL DEFAULT 0
-CHECK (stock >= 0);
+
+
+-- Toute modification de rôle est tracée, même si elle provient d'une requête SQL.
+CREATE TRIGGER IF NOT EXISTS trg_audit_role_change
+AFTER UPDATE OF role ON utilisateurs
+WHEN OLD.role <> NEW.role
+BEGIN
+    INSERT INTO audit_logs(utilisateur_id, action, entite, entite_id, details)
+    VALUES (NEW.id, 'CHANGEMENT_ROLE', 'Utilisateur', NEW.id,
+        json_object('ancien_role', OLD.role, 'nouveau_role', NEW.role));
+END;
