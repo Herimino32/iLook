@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="titre">
+  <title id="titre">Verre correcteur optique</title>
+  <rect width="640" height="480" fill="#e8edf0"/>
+  <circle cx="320" cy="232" r="152" fill="#fff" stroke="#9babb2" stroke-width="12" opacity=".9"/>
+  <circle cx="320" cy="232" r="119" fill="#d9e8ea" opacity=".72"/>
+  <path d="M233 290c44-106 118-140 199-127-68 24-113 70-137 144-20 61-65 91-120 89 30-22 45-55 58-106z" fill="#fff" opacity=".8"/>
+  <path d="M154 121c83-74 215-94 324-48" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".8"/>
+</svg>

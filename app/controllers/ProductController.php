@@ -167,7 +167,8 @@ public function show(string $id): void
     }
 
     Vue::rendre('products/show', [
-        'produit' => $produit
+        'produit' => $produit,
+        'csrf' => Csrf::token(),
     ]);
 }
 public function create(): void

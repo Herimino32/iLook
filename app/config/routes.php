@@ -50,6 +50,11 @@ $router->group('', function (Router $router) use ($app) {
 	}, [new AuthMiddleware()]);
 	$router->group('/commandes', function (Router $router) {
 		$router->get('/', [CommandeController::class, 'index']);
+		$router->group('/panier', function (Router $router) {
+			$router->post('/ajouter', [CommandeController::class, 'ajouterAuPanier']);
+			$router->post('/modifier', [CommandeController::class, 'modifierPanier']);
+			$router->post('/valider', [CommandeController::class, 'validerPanier']);
+		}, [new AuthMiddleware(['client'])]);
 		$router->get('/@id:[0-9]+', [CommandeController::class, 'show']);
 		$router->group('', function (Router $router) {
 			$router->get('/create', [CommandeController::class, 'create']);
@@ -119,7 +124,11 @@ $router->group('', function (Router $router) use ($app) {
 
 	});
 	$router->get('/', function () use ($app) {
-		$app->render('welcome', ['message' => 'Niova !You are gonna do great things!']);
+		$role = $_SESSION['utilisateur']['role'] ?? null;
+		$url = in_array($role, ['gestionnaire', 'administrateur'], true)
+			? '/tableau-de-bord'
+			: '/products';
+		Flight::redirect($url, 302);
 	});
 
 	$router->get('/hello-world/@name', function ($name) {

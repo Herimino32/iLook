@@ -1,26 +1,22 @@
-
 <?php
 $role = $_SESSION['utilisateur']['role'] ?? '';
 $estGestionnaire = $role === 'gestionnaire';
 $estAdministrateur = $role === 'administrateur';
 $afficherSupprimes = $afficherSupprimes ?? false;
+$echapper = static fn($valeur): string => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
 ?>
 
-<div class="container mt-4">
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<section class="catalogue">
+    <div class="catalogue-entete">
         <div>
-            <h2><?= $afficherSupprimes ? 'Produits supprimés' : 'Catalogue des produits' ?></h2>
-            <p class="text-muted mb-0">
-                Consultez les produits disponibles dans notre catalogue.
-            </p>
+            <h1><?= $afficherSupprimes ? 'Produits supprimés' : 'Catalogue des produits' ?></h1>
+            <p>Découvrez notre sélection de lunettes et d’accessoires optiques.</p>
         </div>
         <?php if ($estGestionnaire && !$afficherSupprimes): ?>
-            <a href="/products/create" class="btn btn-primary">
-                Ajouter un produit
-            </a>
+            <a href="/products/create" class="button">Ajouter un produit</a>
         <?php endif; ?>
     </div>
+
     <?php if ($estAdministrateur): ?>
         <p><a href="<?= $afficherSupprimes ? '/products' : '/products/supprimes' ?>"><?= $afficherSupprimes ? 'Retour au catalogue actif' : 'Voir les produits supprimés' ?></a></p>
     <?php endif; ?>
@@ -29,141 +25,85 @@ $afficherSupprimes = $afficherSupprimes ?? false;
     $urlBase = $configuration['url'];
     $placeholder = $configuration['placeholder'];
     require __DIR__ . '/../components/search.php';
+    require __DIR__ . '/../components/filter.php';
     ?>
 
-    <?php require __DIR__ . '/../components/filter.php'; ?>
-
     <?php if (empty($produits)): ?>
-
-        <div class="alert alert-info">
+        <p class="catalogue-vide" role="status">
             <?= $params['recherche'] !== '' || !empty($params['filtres'])
                 ? 'Aucun produit ne correspond aux critères sélectionnés.'
-                : ($afficherSupprimes ? 'Aucun produit supprimé.' : 'Aucun produit n\'est disponible pour le moment.') ?>
-        </div>
-
+                : ($afficherSupprimes ? 'Aucun produit supprimé.' : 'Aucun produit n’est disponible pour le moment.') ?>
+        </p>
     <?php else: ?>
+        <nav class="catalogue-tri" aria-label="Trier les produits">
+            <span>Trier par :</span>
+            <?php foreach (['reference' => 'Référence', 'nom' => 'Nom', 'categorie' => 'Catégorie', 'prix' => 'Prix', 'stock' => 'Stock'] as $cleTri => $libelle): ?>
+                <?php require __DIR__ . '/../components/sortable-column.php'; ?>
+            <?php endforeach; ?>
+        </nav>
 
-        <div class="table-responsive">
-            <table class="table table-striped table-hover align-middle">
-
-                <thead class="table-dark">
-                    <tr>
-                        <th>
-                            <?php
-                            $libelle = 'Référence';
-                            $cleTri = 'reference';
-                            require __DIR__ . '/../components/sortable-column.php';
-                            ?>
-                        </th>
-                        <th>
-                            <?php
-                            $libelle = 'Produit';
-                            $cleTri = 'nom';
-                            require __DIR__ . '/../components/sortable-column.php';
-                            ?>
-                        </th>
-                        <th>
-                            <?php
-                            $libelle = 'Catégorie';
-                            $cleTri = 'categorie';
-                            require __DIR__ . '/../components/sortable-column.php';
-                            ?>
-                        </th>
-                        <th>
-                            <?php
-                            $libelle = 'Prix de vente';
-                            $cleTri = 'prix';
-                            require __DIR__ . '/../components/sortable-column.php';
-                            ?>
-                        </th>
-                        <th>
-                            <?php
-                            $libelle = 'Stock';
-                            $cleTri = 'stock';
-                            require __DIR__ . '/../components/sortable-column.php';
-                            ?>
-                        </th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <?php foreach ($produits as $produit): ?>
-                        <tr>
-                            <td>
-                                <?= htmlspecialchars($produit['reference']) ?>
-                            </td>
-
-                            <td>
-                                <strong>
-                                    <?= htmlspecialchars($produit['nom']) ?>
-                                </strong>
-
-                                <?php if (!empty($produit['marque'])): ?>
-                                    <br>
-                                    <small class="text-muted">
-                                        <?= htmlspecialchars($produit['marque']) ?>
-                                    </small>
-                                <?php endif; ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($produit['categorie']) ?>
-                            </td>
-
-                            <td>
-                                <?= number_format((int) $produit['prix_vente'], 0, ',', ' ') ?>
-                                Ar
-                            </td>
-
-                            <td>
-                                <?php if ((int) $produit['stock'] > 0): ?>
-                                    <span class="badge bg-success">
-                                        <?= (int) $produit['stock'] ?>
-                                    </span>
-                                <?php else: ?>
-                                    <span class="badge bg-danger">
-                                        Rupture de stock
-                                    </span>
-                                <?php endif; ?>
-                            </td>
-
-                            <td>
-                                <?php if (!$afficherSupprimes): ?>
-                                    <a href="/products/<?= (int) $produit['id'] ?>" class="btn btn-sm btn-outline-primary">Détails</a>
-                                    <?php if ($estGestionnaire): ?>
-                                        <a href="/products/<?= (int) $produit['id'] ?>/edit" class="btn btn-warning">Modifier le produit</a>
-                                        <?php
-                                        $action = '/products/' . (int) $produit['id'] . '/delete';
-                                        $message = 'Supprimer ce produit du catalogue ? Il restera conservé dans les devis et commandes existants.';
-                                        $libelle = 'Supprimer';
-                                        require __DIR__ . '/../components/delete_form.php';
-                                        ?>
-                                    <?php endif; ?>
-                                <?php elseif ($estAdministrateur): ?>
+        <div class="grille-produits">
+            <?php foreach ($produits as $produit): ?>
+                <?php
+                $photo = trim((string) ($produit['photo'] ?? ''));
+                if ($photo === '') {
+                    $photo = '/assets/images/produits/monture.svg';
+                } elseif (!str_starts_with($photo, '/')) {
+                    $photo = '/' . $photo;
+                }
+                ?>
+                <article class="carte-produit">
+                    <a class="carte-produit-image" href="/products/<?= (int) $produit['id'] ?>" aria-label="Voir <?= $echapper($produit['nom']) ?>">
+                        <img src="<?= $echapper($photo) ?>" alt="<?= $echapper($produit['nom']) ?>" loading="lazy">
+                    </a>
+                    <div class="carte-produit-corps">
+                        <p class="carte-produit-categorie"><?= $echapper($produit['categorie']) ?></p>
+                        <h2><a href="/products/<?= (int) $produit['id'] ?>"><?= $echapper($produit['nom']) ?></a></h2>
+                        <p class="carte-produit-marque"><?= $echapper($produit['marque'] ?: 'iLook') ?> · Réf. <?= $echapper($produit['reference']) ?></p>
+                        <p class="carte-produit-prix"><?= number_format((int) $produit['prix_vente'], 0, ',', ' ') ?> Ar</p>
+                        <p class="carte-produit-stock">
+                            <?php if ((int) $produit['stock'] > 0): ?>
+                                <span class="stock-disponible"><?= (int) $produit['stock'] ?> en stock</span>
+                            <?php else: ?>
+                                <span class="stock-rupture">Rupture de stock</span>
+                            <?php endif; ?>
+                        </p>
+                        <div class="carte-produit-actions">
+                            <?php if (!$afficherSupprimes): ?>
+                                <a class="button" href="/products/<?= (int) $produit['id'] ?>">Voir le produit</a>
+								<?php if ($role === 'client' && (int) $produit['stock'] > 0): ?>
+									<form method="post" action="/commandes/panier/ajouter">
+										<input type="hidden" name="csrf" value="<?= $echapper($csrf) ?>">
+										<input type="hidden" name="produit_id" value="<?= (int) $produit['id'] ?>">
+										<label class="visuellement-cache" for="ajout-<?= (int) $produit['id'] ?>">Quantité de <?= $echapper($produit['nom']) ?></label>
+										<input id="ajout-<?= (int) $produit['id'] ?>" type="number" name="quantite" min="1" max="<?= (int) $produit['stock'] ?>" value="1">
+										<button type="submit">Ajouter au panier</button>
+									</form>
+								<?php endif; ?>
+                                <?php if ($estGestionnaire): ?>
+                                    <a class="button button-secondaire" href="/products/<?= (int) $produit['id'] ?>/edit">Modifier</a>
                                     <?php
-                                    $action = '/products/' . (int) $produit['id'] . '/force-delete';
-                                    $message = 'Supprimer définitivement ce produit ? Cette action est irréversible.';
-                                    $libelle = 'Supprimer définitivement';
+                                    $action = '/products/' . (int) $produit['id'] . '/delete';
+                                    $message = 'Supprimer ce produit du catalogue ? Il restera conservé dans les devis et commandes existants.';
+                                    $libelle = 'Supprimer';
                                     require __DIR__ . '/../components/delete_form.php';
                                     ?>
                                 <?php endif; ?>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-
-            </table>
+                            <?php elseif ($estAdministrateur): ?>
+                                <?php
+                                $action = '/products/' . (int) $produit['id'] . '/force-delete';
+                                $message = 'Supprimer définitivement ce produit ? Cette action est irréversible.';
+                                $libelle = 'Supprimer définitivement';
+                                require __DIR__ . '/../components/delete_form.php';
+                                ?>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </article>
+            <?php endforeach; ?>
         </div>
         <?php include __DIR__ . '/../components/form_submit_guard.php'; ?>
-
         <?php require __DIR__ . '/../components/pagination.php'; ?>
-
-        <p class="text-center">
-            Page <?= (int) $page ?> sur <?= (int) $totalPages ?>
-            — <?= (int) $totalProduits ?> produit(s)
-        </p>
-
+        <p class="catalogue-compte">Page <?= (int) $page ?> sur <?= (int) $totalPages ?> — <?= (int) $totalProduits ?> produit(s)</p>
     <?php endif; ?>
-
-</div>
+</section>

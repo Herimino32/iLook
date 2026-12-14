@@ -69,7 +69,7 @@ class Commande
 	public function produits(): array
 	{
 		return $this->db->query(
-			' SELECT id, reference, nom, prix_vente FROM produits WHERE date_suppression IS NULL ORDER BY nom'
+			' SELECT id, reference, nom, prix_vente, stock, photo FROM produits WHERE date_suppression IS NULL ORDER BY nom'
 		)->fetchAll(PDO::FETCH_ASSOC);
 	}
 

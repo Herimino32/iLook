@@ -21,13 +21,152 @@ class CommandeController
 	{
 		$utilisateur = Acces::utilisateur();
 		$estGestionnaire = ($utilisateur['role'] ?? '') === 'gestionnaire';
+		$estClient = ($utilisateur['role'] ?? '') === 'client';
 		$peutVoirToutes = in_array($utilisateur['role'] ?? '', ['gestionnaire', 'administrateur'], true);
+		$panier = [];
+		$totalPanier = 0;
+		if ($estClient) {
+			$quantites = is_array($_SESSION['panier'] ?? null) ? $_SESSION['panier'] : [];
+			foreach ($this->commandes->produits() as $produit) {
+				$idProduit = (int) $produit['id'];
+				$quantite = filter_var($quantites[$idProduit] ?? $quantites[(string) $idProduit] ?? null, FILTER_VALIDATE_INT);
+				if ($quantite === false || $quantite <= 0) {
+					continue;
+				}
+				$produit['quantite'] = $quantite;
+				$produit['sous_total'] = $quantite * (int) $produit['prix_vente'];
+				$panier[] = $produit;
+				$totalPanier += $produit['sous_total'];
+			}
+		}
 		$this->afficher('commandes/index', [
 			'titre' => 'Commandes',
 			'commandes' => $this->commandes->lister($peutVoirToutes ? null : (int) $utilisateur['id']),
 			'estGestionnaire' => $estGestionnaire,
+			'estClient' => $estClient,
 			'peutCreer' => $estGestionnaire,
+			'panier' => $panier,
+			'totalPanier' => $totalPanier,
+			'csrf' => Csrf::token(),
 		]);
+	}
+
+	public function ajouterAuPanier(): void
+	{
+		if (!$this->csrfValide()) {
+			Flight::halt(403, 'Session expirée. Veuillez réessayer.');
+			return;
+		}
+		if ((Acces::utilisateur()['role'] ?? '') !== 'client') {
+			Acces::refuser();
+			return;
+		}
+		$id = filter_var($_POST['produit_id'] ?? null, FILTER_VALIDATE_INT);
+		$quantite = filter_var($_POST['quantite'] ?? null, FILTER_VALIDATE_INT);
+		$produit = false;
+		foreach ($this->commandes->produits() as $candidat) {
+			if ((int) $candidat['id'] === $id) {
+				$produit = $candidat;
+				break;
+			}
+		}
+		$panier = is_array($_SESSION['panier'] ?? null) ? $_SESSION['panier'] : [];
+		$quantiteActuelle = (int) ($panier[(string) $id] ?? 0);
+		if ($produit === false || $quantite === false || $quantite <= 0
+			|| $quantiteActuelle + $quantite > (int) $produit['stock']) {
+			$_SESSION['flash'] = 'Produit indisponible ou quantité supérieure au stock.';
+		} else {
+			$panier[(string) $id] = $quantiteActuelle + $quantite;
+			$_SESSION['panier'] = $panier;
+			$_SESSION['flash'] = 'Le produit a été ajouté à votre panier.';
+		}
+		Flight::redirect('/commandes');
+	}
+
+	public function modifierPanier(): void
+	{
+		if (!$this->csrfValide()) {
+			Flight::halt(403, 'Session expirée. Veuillez réessayer.');
+			return;
+		}
+		if ((Acces::utilisateur()['role'] ?? '') !== 'client') {
+			Acces::refuser();
+			return;
+		}
+		$quantites = $_POST['quantite'] ?? null;
+		if (!is_array($quantites)) {
+			$_SESSION['flash'] = 'Le panier n’a pas pu être mis à jour.';
+			Flight::redirect('/commandes');
+			return;
+		}
+		$produits = [];
+		foreach ($this->commandes->produits() as $produit) {
+			$produits[(string) $produit['id']] = $produit;
+		}
+		$nouveauPanier = [];
+		foreach ($quantites as $idBrut => $quantiteBrute) {
+			$id = filter_var($idBrut, FILTER_VALIDATE_INT);
+			$quantite = filter_var($quantiteBrute, FILTER_VALIDATE_INT);
+			if ($id === false || !isset($produits[(string) $id]) || $quantite === false || $quantite < 0
+				|| $quantite > (int) $produits[(string) $id]['stock']) {
+				$_SESSION['flash'] = 'Une quantité est invalide ou dépasse le stock disponible.';
+				Flight::redirect('/commandes');
+				return;
+			}
+			if ($quantite > 0) {
+				$nouveauPanier[(string) $id] = $quantite;
+			}
+		}
+		$_SESSION['panier'] = $nouveauPanier;
+		$_SESSION['flash'] = 'Votre panier a été mis à jour.';
+		Flight::redirect('/commandes');
+	}
+
+	public function validerPanier(): void
+	{
+		if (!$this->csrfValide()) {
+			Flight::halt(403, 'Session expirée. Veuillez réessayer.');
+			return;
+		}
+		$utilisateur = Acces::utilisateur();
+		if (($utilisateur['role'] ?? '') !== 'client') {
+			Acces::refuser();
+			return;
+		}
+		$clientId = $this->commandes->clientAssocie((int) $utilisateur['id']);
+		$quantites = is_array($_SESSION['panier'] ?? null) ? $_SESSION['panier'] : [];
+		$produits = [];
+		foreach ($this->commandes->produits() as $produit) {
+			$produits[(string) $produit['id']] = $produit;
+		}
+		$lignes = [];
+		foreach ($quantites as $idBrut => $quantiteBrute) {
+			$id = filter_var($idBrut, FILTER_VALIDATE_INT);
+			$quantite = filter_var($quantiteBrute, FILTER_VALIDATE_INT);
+			if ($id === false || !isset($produits[(string) $id]) || $quantite === false || $quantite <= 0
+				|| $quantite > (int) $produits[(string) $id]['stock']) {
+				$_SESSION['flash'] = 'Le panier contient un produit indisponible ou une quantité supérieure au stock.';
+				Flight::redirect('/commandes');
+				return;
+			}
+			$lignes[] = ['produit_id' => $id, 'quantite' => $quantite];
+		}
+		if ($clientId === false || $lignes === []) {
+			$_SESSION['flash'] = $clientId === false
+				? 'Aucun profil client n’est associé à votre compte.'
+				: 'Votre panier est vide.';
+			Flight::redirect('/commandes');
+			return;
+		}
+		try {
+			$idCommande = $this->commandes->creer($clientId, (int) $utilisateur['id'], $lignes);
+			unset($_SESSION['panier']);
+			$_SESSION['flash'] = 'Votre commande a été enregistrée et transmise au gestionnaire.';
+			Flight::redirect('/commandes/' . $idCommande);
+		} catch (PDOException|RuntimeException) {
+			$_SESSION['flash'] = 'La commande n’a pas pu être créée. Vérifiez votre panier et réessayez.';
+			Flight::redirect('/commandes');
+		}
 	}
 
 	public function create(): void

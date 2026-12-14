@@ -123,7 +123,15 @@ class AuthController
 				$_SESSION['flash'] = 'Bienvenue, ' . $utilisateur['nom'] . '.';
 				$urlRetour = $_SESSION['url_retour'] ?? null;
 				unset($_SESSION['url_retour']);
-				Flight::redirect(is_string($urlRetour) && Redirection::estInterne($urlRetour) ? $urlRetour : '/', 302);
+				if (is_string($urlRetour) && Redirection::estInterne($urlRetour)) {
+					Flight::redirect($urlRetour, 302);
+					return;
+				}
+
+				$urlAccueil = in_array($utilisateur['role'], ['gestionnaire', 'administrateur'], true)
+					? '/tableau-de-bord'
+					: '/products';
+				Flight::redirect($urlAccueil, 302);
 				return;
 			}
 		}

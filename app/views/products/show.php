@@ -94,6 +94,16 @@ $valeur = static function ($champ) use ($produit): string {
                 </div>
             </div>
 
+            <?php if (($_SESSION['utilisateur']['role'] ?? '') === 'client' && (int) $produit['stock'] > 0): ?>
+                <form method="post" action="/commandes/panier/ajouter">
+                    <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="produit_id" value="<?= (int) $produit['id'] ?>">
+                    <label for="quantite-panier">Quantité</label>
+                    <input id="quantite-panier" type="number" name="quantite" min="1" max="<?= (int) $produit['stock'] ?>" value="1" required>
+                    <button type="submit">Ajouter au panier</button>
+                </form>
+            <?php endif; ?>
+
             <hr>
 
             <strong>Description :</strong>
