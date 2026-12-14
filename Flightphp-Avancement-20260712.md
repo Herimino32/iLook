@@ -23,15 +23,15 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | Termine | … |
-| 2 | Environnement installé |Termine | … |
-| 3 | Premier « Hello » avec Flight | Termine| … |
-| 4 | Cahier des charges lu et note de recherche commencée |En cours  | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 1 | Organisation du binôme | Terminé | 07/12/2026 |
+| 2 | Environnement installé | Terminé | 07/12/2026 |
+| 3 | Premier « Hello » avec Flight | Terminé | 07/12/2026 |
+| 4 | Cahier des charges lu et note de recherche commencée | En cours | — |
+| 5 | Modèle de données et base SQLite | Terminé (migration testée sur base temporaire) | 11/12/2026 |
+| 6 | Première entité de bout en bout (clients) | Terminé (lecture vérifiée en CLI) | 11/12/2026 |
+| 7 | Authentification et rôles | Terminé côté code ; tests HTTP incomplets | 11/12/2026 |
+| 8 | Maquettes et retours visuels | En cours (tests visuels à faire) | — |
+| 9 | Jalon de fin de séance | En cours (tests navigateur et dépôt propre à vérifier) | — |
 
 ---
 
@@ -112,7 +112,7 @@
 | Trier et filtrer sans tout charger | Le tri et les filtres se font dans la requête SQL (`ORDER BY`, `WHERE`), pas en PHP. La colonne de tri vient d'une liste autorisée, et les valeurs passent par des requêtes préparées contre l'injection SQL. | OWASP : https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html |
 | Problème N+1 | On fait une requête pour la liste, puis une de plus par ligne pour les données liées : 1 + N requêtes, donc lent. On l'évite avec un `JOIN` ou une requête groupée (`WHERE ... IN (...)`). | Laravel, eager loading : https://laravel.com/docs/eloquent-relationships#eager-loading |
 | Où valider, double envoi | La validation côté serveur est obligatoire, celle du navigateur n'est qu'un confort. On échappe les sorties HTML (XSS) et on met un jeton CSRF. Contre le double envoi : redirection après un POST réussi et bouton désactivé à l'envoi. | OWASP : https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html ; MDN : https://developer.mozilla.org/fr/docs/Web/HTTP/Redirections |
-| Suppression logique ou définitive | La suppression logique marque la ligne (`deleted_at`) sans l'effacer, ce qui garde l'historique. Choix : logique pour clients, produits et devis. Un client avec des ventes ne peut pas être supprimé (`RESTRICT`). Il faut activer `PRAGMA foreign_keys = ON`. | SQLite, clés étrangères : https://www.sqlite.org/foreignkeys.html |
+| Suppression logique ou définitive | La suppression logique marque les clients (`deleted_at`) et les produits (`date_suppression`) sans les effacer, ce qui garde l'historique. Les devis et commandes sont conservés pour préserver les opérations commerciales. Un client ou produit encore référencé ne peut pas être supprimé définitivement (`RESTRICT`). Il faut activer `PRAGMA foreign_keys = ON`. | SQLite, clés étrangères : https://www.sqlite.org/foreignkeys.html |
 | Indicateurs et graphique | Indicateurs : chiffre d'affaires, nombre de ventes, devis en attente, taux de conversion, stock bas. Une courbe montre l'évolution dans le temps, des barres comparent des catégories (ventes par marque). Choix : Chart.js. | Documentation Chart.js : https://www.chartjs.org/docs/latest/ |
 | Vérification supplémentaire | Pour changer le mot de passe ou l'e-mail, on redemande le mot de passe actuel. Ce sont des actions sensibles : une session volée ne doit pas suffire à prendre le compte. | OWASP : https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html |
 | Erreur sans détail technique | L'utilisateur voit un message simple et le détail va dans un fichier de log. Le message de connexion ne dit pas si c'est l'e-mail ou le mot de passe qui est faux. | OWASP : https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html |
@@ -124,12 +124,12 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ok] Attributs, types, clés et contraintes définis pour chaque entité
-- [ok ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ok] Fichier `schema.sql` écrit
-- [ ok] Fichier `seed.sql` avec des données de démonstration
-- [ ok] Base SQLite créée à partir des scripts
-- [ok ] Connexion PDO fonctionnelle
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Schéma du modèle dessiné (fichier présent dans le dépôt)
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
+- [x] Base SQLite créée par migration et seed sur copie temporaire
+- [x] Connexion PDO vérifiée en CLI sur copie temporaire
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 - `utilisateurs` : comptes et rôles
@@ -152,7 +152,7 @@ L'acceptation d'un devis crée une commande indépendante en copiant ses lignes 
 
 
 **Difficultés rencontrées :**
-la conception de la base est tres difficile car on doit predire tous les cas reels et adapter selon les besoins et penser la maniere dont elle evoluera sans casser les anciens données  .
+La conception de la base a demandé d'anticiper les cas métier et les évolutions sans casser les données existantes.
 
 ---
 
@@ -175,8 +175,7 @@ la conception de la base est tres difficile car on doit predire tous les cas ree
   - views/clients/ : affichage des pages.
 - Gestion des erreurs : affichage d'une page 404 lorsqu'un client n'existe pas et utilisation de requêtes préparées PDO pour sécuriser les accès à la base de données.
 - Validation : contrôles côté navigateur (HTML5 et JavaScript) et côté serveur (PHP) pour vérifier les champs obligatoires, l'adresse e-mail, la date de naissance et les coordonnées.
-- Suppression logique : utilisation de deleted_at pour désactiver un client sans supprimer définitivement ses données.
-…
+- Suppression logique : utilisation de `deleted_at` pour désactiver un client sans supprimer définitivement ses données.
 
 ---
 
@@ -184,15 +183,15 @@ la conception de la base est tres difficile car on doit predire tous les cas ree
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ok] | 08/12/2026 | 4362 |
-| Connexion avec mot de passe haché | [ok] | 08/12/2026 | 4362 |
-| Déconnexion | [ok] | 08/12/2026 | 4362 |
-| Protection des pages selon le rôle | [ok] | 08/12/2026 | 4362 |
-| Contrôle des droits sur chaque route | [ok] | 08/12/2026 | 4362 |
+| Inscription | [x] | 08/12/2026 | ETU004362 |
+| Connexion avec mot de passe haché | [x] | 08/12/2026 | ETU004362 |
+| Déconnexion | [x] | 08/12/2026 | ETU004362 |
+| Protection des pages selon le rôle | [x] | 08/12/2026 | ETU004362 |
+| Contrôle des droits sur chaque route | [x] | 08/12/2026 | ETU004362 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-Test prévu : connecté comme client, remplacer l’identifiant de sa fiche par celui d’un autre client. Le serveur doit répondre 403 ; ce test HTTP reste à exécuter, donc son résultat n’est pas encore vérifié.
+Test rapporté : Sarah, connectée comme cliente, a ajouté `role=administrateur` aux requêtes de profil et de changement de mot de passe. Le rôle est resté `client` en base et `/tableau-de-bord` ainsi que `/clients` ont répondu 403. Le test distinct de changement d’identifiant dans l’adresse reste à exécuter.
 
 
 ---
@@ -213,12 +212,12 @@ Test prévu : connecté comme client, remplacer l’identifiant de sa fiche par 
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ok ] Dépôt Git propre, avec un historique de commits lisible
+- [ ] Dépôt Git propre, avec un historique de commits lisible (un fichier de suivi non suivi est présent)
 - [ok] `README` expliquant comment installer et lancer le projet
 - [ok] Base SQLite créée par script
 - [ok] Liste des clients affichée depuis la base (vue vérifiée en CLI)
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : `4dd1ea26422f94eae85dbb4f010c6c9fdd649211` (11/12/2026)**
 
 ---
 
@@ -234,9 +233,10 @@ Une ligne par séance de travail.
 | [07/12] | [30 min] | Installation de PHP, Composer et `pdo_sqlite`. FlightPHP installé, première route « Hello » qui répond, rôle des dossiers compris. |  | Le dossier `vendor` ne marchait pas : on avait oublié `composer install`. |
 | [07/12] | [1 h] | Lecture du cahier ITUniversity et adaptation au contexte de l'optique (devis, ordonnances, QR code). Rôles et tableau des droits définis. Début de la note de recherche. | Terminer les réponses aux pistes de recherche, avec leurs sources. | Adapter un cadre général à un métier précis. |
 | [07/12] | [2 h] | Modèle de données : entités, clés et contraintes, MCD, `schema.sql`, `seed.sql`, base SQLite créée, connexion PDO. | Construire la première entité (clients). | Prévoir tous les cas réels et la façon dont la base évoluera sans casser les anciennes données. |
-| [07/12] | [2 h] | Première entité clients : `ClientController`, modèle `Client`, vues liste, détail et création. Fusion de la branche `feature-client`. **[à confirmer : validation, pagination]** | Modification, suppression avec confirmation, page 404 pour un identifiant inexistant **[à ajuster]**. | **[à compléter ou « aucun »]** |
+| [07/12] | [2 h] | Première entité clients : contrôleur, modèle et vues ; le suivi indique aussi la pagination, modification, suppression avec confirmation et page 404. | — | Aucun blocage consigné. |
 | [08/12] | [25 min] | Environnement de base de données finalisé : script `migrate.php` (`--fresh`, `--seed`), `PRAGMA foreign_keys`, session sécurisée, mode d'erreur PDO, `app/log/.gitkeep`, `composer.lock` versionné. Le fichier `ilook.sqlite` n'est plus suivi par Git. README de la base mis à jour. | Commencer l'authentification. | Risque de conflits sur le fichier `.sqlite` versionné : réglé en le retirant de Git et en recréant la base avec le script. |
-| [08/12] | [1 h] | Authentification, étape 7 : **[à confirmer : inscription, connexion, déconnexion, middleware des rôles, droits par route]** | Les modules non terminés, puis le test de sécurité (script `docs/tests/auth_securite.sh`). | **[à compléter ou « aucun »]** |
+| [08/12] | [1 h] | Authentification : inscription, connexion, déconnexion et protections par rôle déclarées réalisées. Test rapporté : le rôle de Sarah reste `client` après une tentative de modification par formulaire ; accès refusé sur `/tableau-de-bord` et `/clients`. | Test de modification d'identifiant d'une fiche, script HTTP de sécurité et scénarios de navigateur. | Les scénarios HTTP complets restent à vérifier. |
+| 11/12/2026 | Durée non relevée | Migration et seed, liste client, profil et tableau de bord vérifiés en CLI sur bases temporaires ; deux tests CLI corrigés pour correspondre à la migration actuelle et isoler leur base de test. | Tests HTTP, contrôles visuels et scénario de démonstration. | Le serveur HTTP n'a pas été lancé pendant cette vérification. |
 ---
 
 ## Répartition globale du travail
@@ -252,7 +252,7 @@ Une ligne par séance de travail.
 
 **Points réussis :** Le binôme a réalisé le CRUD des clients, les maquettes et l'authentification avec rôles. La migration SQLite et le rendu CLI de la liste des clients ont été vérifiés.
 
-**Difficultés principales du projet :** La conception du schéma et l'intégration des routes protégées ont demandé plusieurs ajustements. Les tests HTTP restent à faire, car le serveur local n'a pas pu écouter sur le port 8000.
+**Difficultés principales du projet :** La conception du schéma et l'intégration des routes protégées ont demandé plusieurs ajustements. Les tests HTTP et visuels restent à faire.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Une route associe une méthode HTTP à un contrôleur ; un middleware contrôle l'accès selon la session et le rôle. Les formulaires transmettent des données, protégées par CSRF pour certaines actions POST, et PDO utilise des requêtes préparées pour accéder à SQLite.
 

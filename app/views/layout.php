@@ -15,7 +15,7 @@
 			<?php if (in_array($_SESSION['utilisateur']['role'] ?? '', ['gestionnaire', 'administrateur'], true)): ?>
 				<a href="/tableau-de-bord">Tableau de bord</a>
 			<?php endif; ?>
-			<a href="/commandes">Commandes</a>
+			<a href="/commandes"><?= ($_SESSION['utilisateur']['role'] ?? '') === 'client' ? 'Mes commandes' : 'Commandes' ?></a>
 			<a href="/devis">Devis</a>
 			<span><?= htmlspecialchars((string) ($_SESSION['utilisateur']['nom'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span>
 			<span><?= htmlspecialchars((string) ($_SESSION['utilisateur']['role'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span>

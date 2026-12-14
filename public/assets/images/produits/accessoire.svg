@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="titre">
+  <title id="titre">Étui pour lunettes</title>
+  <rect width="640" height="480" fill="#eee8dc"/>
+  <ellipse cx="320" cy="382" rx="190" ry="25" fill="#d3c9b8"/>
+  <path d="M154 204c0-67 74-111 166-111s166 44 166 111v111c0 49-74 84-166 84s-166-35-166-84z" fill="#755536"/>
+  <path d="M154 204c0-67 74-111 166-111s166 44 166 111-74 111-166 111-166-44-166-111z" fill="#9a754b"/>
+  <path d="M193 201c26-42 71-64 127-64s101 22 127 64c-27 38-71 59-127 59s-100-21-127-59z" fill="#c3a47b"/>
+  <path d="M208 195c32-26 68-39 112-39s80 13 112 39" fill="none" stroke="#ead7b7" stroke-width="9" stroke-linecap="round"/>
+</svg>

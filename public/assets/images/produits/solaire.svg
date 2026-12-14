@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="titre">
+  <title id="titre">Lunettes de soleil</title>
+  <rect width="640" height="480" fill="#e8e3d8"/>
+  <circle cx="320" cy="220" r="150" fill="#d3c7ae" opacity=".45"/>
+  <path d="M71 225c8-53 34-78 91-78h68c33 0 54 20 62 52 8-32 29-52 62-52h68c57 0 83 25 91 78l-12 69c-5 31-26 51-62 51h-75c-36 0-60-25-68-61l-4-18h-1l-4 18c-8 36-32 61-68 61h-75c-36 0-57-20-62-51zm54 6-7 50c-3 20 8 31 28 31h78c23 0 36-13 40-37l5-32c-4-28-19-40-46-40h-62c-22 0-32 8-36 28zm233 12 5 32c4 24 17 37 40 37h78c20 0 31-11 28-31l-7-50c-4-20-14-28-36-28h-62c-27 0-42 12-46 40z" fill="#25262b"/>
+  <path d="M127 238h115m156 0h115" stroke="#8c744b" stroke-width="11" opacity=".8"/>
+</svg>

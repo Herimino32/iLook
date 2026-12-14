@@ -5,7 +5,6 @@ require dirname(__DIR__, 2) . '/app/helpers/GraphiqueSvg.php';
 require dirname(__DIR__, 2) . '/app/models/TableauDeBord.php';
 
 $root = dirname(__DIR__, 2);
-$source = $root . '/app/database/ilook.sqlite';
 $temp = sys_get_temp_dir() . '/ilook-dashboard-' . bin2hex(random_bytes(5));
 $copy = $temp . '/ilook.sqlite';
 $failures = 0;
@@ -31,8 +30,35 @@ function independentTotal(PDO $db, array $period): int
 }
 
 try {
-	if (!is_file($source) || !mkdir($temp, 0700, true) || !copy($source, $copy)) {
-		throw new RuntimeException('Base source absente ou copie impossible. Lancez migrate.php --fresh --seed.');
+	if (!mkdir($temp, 0700, true)) {
+		throw new RuntimeException('Impossible de créer le dossier temporaire.');
+	}
+	foreach (['migrate.php', 'schema.sql', 'seed.sql'] as $fichier) {
+		if (!copy($root . '/app/database/' . $fichier, $temp . '/' . $fichier)) {
+			throw new RuntimeException('Copie des fichiers de migration impossible.');
+		}
+	}
+	$migration = proc_open(
+		[PHP_BINARY, $temp . '/migrate.php', '--fresh', '--seed'],
+		[1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+		$migrationPipes,
+		$root
+	);
+	if (!is_resource($migration)) {
+		throw new RuntimeException('Impossible de lancer la migration temporaire.');
+	}
+	$migrationOutput = stream_get_contents($migrationPipes[1]) . stream_get_contents($migrationPipes[2]);
+	fclose($migrationPipes[1]);
+	fclose($migrationPipes[2]);
+	$migrationExit = proc_close($migration);
+	check('migration fraîche avec seed sur une base temporaire',
+		$migrationExit === 0
+		&& str_contains($migrationOutput, 'Schéma et migrations appliqués.')
+		&& str_contains($migrationOutput, 'Données de démonstration ajoutées.'),
+		trim($migrationOutput)
+	);
+	if ($migrationExit !== 0) {
+		throw new RuntimeException('La migration temporaire a échoué.');
 	}
 	$command = [PHP_BINARY, $root . '/app/database/demo_data.php', '--jours=90', '--nb=5000', '--base=' . $copy];
 $pipes = [];
