@@ -34,7 +34,20 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 ### Partie 2 — `GET /api/v1/commandes`
 
 ```
-(commande + réponse)
+herimino@Terraque:~/S5/MrRojo/iLook$ curl -i http://localhost:8000/api/v1/commandes
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:27:38 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=8f43b7ada1; expires=Wed, 15 Dec 2027 14:27:38 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: PHPSESSID=b4ttbvjlam3quu7sm1u7ap7c6l; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+[{"id":2,"numero":"CMD-20261214-071100-7b67d5","statut":"en_attente","total":27000,"date_creation":"2026-12-14T07:11:00.744Z","prenom":"Hasimanjaka","nom_famille":"Andrianirina","proprietaire_id":4},{"id":1,"numero":"CMD-2026-001","statut":"confirmee","total":15000,"date_creation":"2026-12-14T06:48:51.289Z","prenom":"Sarah","nom_famille":"Rabe","proprietaire_id":2}]herimino@Terraque:~/S5/MrRojo/iLook$
 ```
 
 ### Partie 3 — 404 JSON
