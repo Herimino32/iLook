@@ -59,8 +59,37 @@ Content-Type: application/json
 ### Partie 4 — POST / PUT / DELETE
 
 ```
-(commandes + codes de statut obtenus)
 ```
+
+BASE=http://localhost:8000/api/v1
+
+# POST : créer une commande
+curl -i -X POST "$BASE/commandes" \
+  -H "Content-Type: application/json" \
+  -d '{"client_id":1,"lignes":[{"produit_id":1,"quantite":1}]}'
+
+POST `/api/v1/commandes`
+- Données envoyées : `{"client_id":1,"lignes":[{"produit_id":1,"quantite":1}]}`
+- Résultat obtenu : `405 Method Not Allowed`
+- En-tête reçu : `Allow: GET, HEAD, OPTIONS`
+- Conclusion : la route POST n’est pas implémentée ; aucune commande n’a été créée.
+
+# PUT : modifier la commande créée
+# Remplace ID par l’identifiant renvoyé par le POST.
+ID=ID
+curl -i -X PUT "$BASE/commandes/$ID" \
+  -H "Content-Type: application/json" \
+  -d '{"statut":"confirmee"}'
+
+  PUT `/api/v1/commandes/1`
+- Résultat : non vérifié.
+
+# DELETE : supprimer cette même commande de test
+curl -i -X DELETE "$BASE/commandes/$ID"
+```
+DELETE `/api/v1/commandes/1`
+- Résultat : non vérifié.
+
 
 ### Partie 5 — Validation (400)
 
