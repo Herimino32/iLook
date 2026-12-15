@@ -52,6 +52,9 @@ $router = $app->router();
  */
 require('routes.php');
 
+// Les routes API sont ajoutées après les routes web dans le même routeur Flight.
+require(__DIR__ . $ds . '..' . $ds . 'index.php');
+
 // At this point, your app should have all the instructions it needs and it'll
 // "start" processing everything. This is where the magic happens.
 $app->start();
