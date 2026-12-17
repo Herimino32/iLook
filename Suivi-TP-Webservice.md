@@ -53,7 +53,35 @@ Content-Type: application/json
 ### Partie 3 — 404 JSON
 
 ```
-(commande + réponse)
+itu@itu:~/tp-flight/iLook$ curl -i http://localhost:8000/api/v1/inconnu
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 05:46:56 GMT
+Connection: close
+X-Powered-By: PHP/8.1.2-1ubuntu2.26
+Set-Cookie: tracy-session=6b0f6924aa; expires=Fri, 17-Dec-2027 11:46:56 GMT; Max-Age=31557600; path=/; HttpOnly
+Set-Cookie: PHPSESSID=esjnsn98ig62l203gf747qae0o; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"erreur":"Route introuvable"}
+
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Thu, 17 Dec 2026 05:47:50 GMT
+Connection: close
+X-Powered-By: PHP/8.1.2-1ubuntu2.26
+Set-Cookie: tracy-session=d69dba9f18; expires=Fri, 17-Dec-2027 11:47:50 GMT; Max-Age=31557600; path=/; HttpOnly
+Set-Cookie: PHPSESSID=ksibnqft4r17dsje4snd865mba; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"erreur":"Commande non trouv\u00e9e"}
+
 ```
 
 ### Partie 4 — POST / PUT / DELETE
